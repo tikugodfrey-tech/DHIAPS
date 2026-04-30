@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>DHIAPS - Home</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    /* ================= RESET & GLOBAL ================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f5f5;
+      line-height: 1.6;
+    }
+
+    :root {
+      --primary-green: #00801c;
+      --primary-orange: #ff6600;
+      --dark-green: #004d1a;
+      --light-green: #e8f5e8;
+      --dark-orange: #cc5200;
+      --light-orange: #fff3e0;
+      --shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* ================= LOGIN OVERLAY ================= */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    .login-modal {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      animation: fadeInUp 0.4s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-logo-img { width: 70px; margin-bottom: 1rem; }
+    .login-logo h2 { color: var(--primary-green); margin-bottom: 0.2rem; }
+    .login-logo p { color: #666; font-size: 0.8rem; }
+
+    .login-tabs {
+      display: flex;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: #888;
+    }
+    .tab-btn.active {
+      color: var(--primary-green);
+      border-bottom: 2px solid var(--primary-green);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .login-input-group {
+      display: flex;
+      align-items: center;
+      background: #f5f5f5;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+      padding: 0.15rem 1rem;
+      border: 1px solid #ddd;
+    }
+    .login-input-group i { color: var(--primary-green); margin-right: 0.8rem; }
+    .login-input-group input, .login-input-group select {
+      flex: 1;
+      padding: 0.7rem 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.9rem;
+    }
+    .login-submit-btn {
+      width: 100%;
+      background: var(--primary-green);
+      color: white;
+      border: none;
+      padding: 0.7rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 0.5rem;
+    }
+    .login-submit-btn:hover { background: var(--primary-orange); }
+    .login-error { color: red; font-size: 0.75rem; margin-top: 0.5rem; }
+    .login-demo-hint { font-size: 0.7rem; color: #888; margin-top: 1rem; }
+
+    /* ================= HEADER ================= */
+    header {
+      background: var(--primary-green);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    /* Logo Styles - DHIAPS Bold, Full Name Bold Directly Underneath */
+    .logo { 
+      display: flex; 
+      align-items: center; 
+      gap: 0.8rem; 
+    }
+    .logo-img { 
+      height: 55px; 
+    }
+    .logo-text { 
+      display: flex; 
+      flex-direction: column; 
+      line-height: 1.2; 
+    }
+    .logo-name { 
+      font-size: 1.8rem; 
+      font-weight: 800; 
+      color: white; 
+      letter-spacing: -0.5px; 
+    }
+    .logo-full { 
+      font-size: 0.7rem; 
+      font-weight: 700; 
+      color: #ffd280; 
+      letter-spacing: 0.5px; 
+      text-transform: uppercase; 
+    }
+
+    /* Navbar - shifted to the right */
+    .navbar { margin-left: auto; }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 0.3rem;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links li { position: relative; }
+    .nav-links a, .dropbtn {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 0.8rem;
+      border-radius: 25px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .nav-links a:hover, .dropbtn:hover {
+      background: var(--primary-orange);
+      transform: translateY(-2px);
+    }
+    .nav-links a.active { background: var(--dark-orange); }
+
+    /* Dropdown - right aligned with animation */
+    .dropdown-content {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      min-width: 220px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      z-index: 1001;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+    }
+    .dropdown:hover .dropdown-content {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .dropdown-content a {
+      color: #333;
+      padding: 0.6rem 1rem;
+      display: block;
+      font-size: 0.8rem;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dropdown-content a i {
+      width: 20px;
+      color: var(--primary-green);
+    }
+    .dropdown-content a:hover {
+      background: var(--light-orange);
+      color: var(--primary-orange);
+      padding-left: 1.3rem;
+    }
+    .dropdown-content a:hover i {
+      color: var(--primary-orange);
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: white;
+    }
+
+    /* ================= NEWS TICKER ================= */
+    .news-ticker {
+      background: var(--dark-green);
+      color: white;
+      padding: 0.6rem 1rem;
+    }
+    .news-ticker-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .news-label {
+      background: var(--primary-orange);
+      padding: 0.2rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+    .news-slider {
+      flex: 1;
+      height: 30px;
+      overflow: hidden;
+    }
+    .news-item { padding: 0.3rem 0; font-size: 0.85rem; }
+
+    /* ================= HERO SLIDER ================= */
+    .hero-slider {
+      position: relative;
+      width: 100%;
+      height: 550px;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    .slides-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .slide.active {
+      opacity: 1;
+    }
+
+    /* Small, Elegant Text Container */
+    .slide-text-container {
+      position: absolute;
+      bottom: 12%;
+      left: 4%;
+      width: 260px;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 1rem 1.3rem;
+      border-left: 3px solid var(--primary-orange);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+      transform: translateX(-40px);
+      opacity: 0;
+      transition: all 0.5s ease-out;
+    }
+    .slide.active .slide-text-container {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    /* Text fade out animation - starts at 7s, lasts 1s */
+    .slide.active .slide-text-container {
+      animation: fadeOutText 1s ease-in-out forwards;
+      animation-delay: 7s;
+    }
+
+    @keyframes fadeOutText {
+      0% { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0; transform: translateX(-20px); visibility: hidden; }
+    }
+
+    .slide-text-container h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--primary-orange);
+    }
+    .slide-text-container p {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 0.5rem;
+    }
+    .slide-btn {
+      display: inline-block;
+      margin-top: 0.3rem;
+      padding: 0.3rem 0.8rem;
+      background: var(--primary-orange);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .slide-btn:hover {
+      background: var(--dark-orange);
+      transform: translateY(-1px);
+    }
+
+    /* Navigation Buttons */
+    .slide-prev, .slide-next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.4);
+      color: white;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      z-index: 10;
+      transition: all 0.3s;
+    }
+    .slide-prev { left: 15px; }
+    .slide-next { right: 15px; }
+    .slide-prev:hover, .slide-next:hover {
+      background: var(--primary-orange);
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    /* Dot Indicators */
+    .slide-dots {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot.active {
+      background: var(--primary-orange);
+      width: 20px;
+      border-radius: 10px;
+    }
+
+    /* ================= CONTENT SECTIONS ================= */
+    .content-section {
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .light-bg { background: var(--light-green); }
+    .content-section h2 {
+      font-size: 2rem;
+      color: var(--primary-green);
+      margin-bottom: 1rem;
+    }
+    .content-section p {
+      max-width: 800px;
+      margin: 0 auto;
+      font-size: 1rem;
+    }
+
+    /* Quick Links */
+    .quick-links { padding: 3rem 2rem; background: white; }
+    .quick-links-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .quick-link-card {
+      text-align: center;
+      padding: 2rem;
+      background: var(--light-green);
+      border-radius: 20px;
+      transition: transform 0.3s;
+    }
+    .quick-link-card:hover { transform: translateY(-5px); }
+    .quick-link-card i {
+      font-size: 2.5rem;
+      color: var(--primary-green);
+      margin-bottom: 1rem;
+    }
+    .quick-link-btn {
+      display: inline-block;
+      background: var(--primary-orange);
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      text-decoration: none;
+      margin-top: 0.5rem;
+      transition: all 0.3s;
+    }
+    .quick-link-btn:hover { background: var(--dark-orange); transform: translateY(-2px); }
+
+    /* Footer */
+    footer {
+      background: var(--primary-green);
+      color: white;
+      text-align: center;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+    .social-media {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .social-icon {
+      color: white;
+      font-size: 1.2rem;
+      transition: all 0.3s;
+    }
+    .social-icon:hover { color: var(--primary-orange); transform: translateY(-3px); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .mobile-menu-toggle { display: block; }
+      .navbar { width: 100%; margin-left: 0; margin-top: 1rem; }
+      .nav-links { display: none; flex-direction: column; width: 100%; gap: 0.5rem; }
+      .nav-links.show { display: flex; }
+      .dropdown-content {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        background: #006b16;
+        margin-top: 0.3rem;
+      }
+      .dropdown-content a { color: white; padding-left: 1.5rem; }
+      .hero-slider { height: 400px; }
+      .slide-text-container { width: 220px; padding: 0.8rem 1rem; bottom: 10%; }
+      .slide-text-container h2 { font-size: 1rem; }
+      .slide-text-container p { font-size: 0.7rem; }
+      .logo-name { font-size: 1.3rem; }
+      .logo-full { font-size: 0.55rem; }
+      .content-section h2 { font-size: 1.5rem; }
+      .quick-links-container { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .hero-slider { height: 350px; }
+      .slide-text-container { width: 200px; padding: 0.6rem 0.8rem; }
+      .slide-text-container h2 { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-modal">
+    <div class="login-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      <button class="tab-btn" onclick="switchTab('forgot')">Forgot Password?</button>
+    </div>
+    
+    <div id="loginTab" class="tab-content active">
+      <div class="login-logo">
+        <img src="DHIAPS logo.png" class="login-logo-img" alt="DHIAPS Logo" onerror="this.src='https://via.placeholder.com/70?text=DHIAPS'">
+        <h2>Welcome Back</h2>
+        <p>Login to access your student portal</p>
+      </div>
+      <form id="gatewayLoginForm">
+        <div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="gatewayUsername" placeholder="Username" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="gatewayPassword" placeholder="Password" required></div>
+        <button type="submit" class="login-submit-btn">Login</button>
+        <p id="loginErrorMessage" class="login-error"></p>
+      </form>
+      <p class="login-demo-hint">Demo: john / password123 &nbsp;|&nbsp; jane / password123</p>
+    </div>
+    
+    <div id="registerTab" class="tab-content">
+      <div class="login-logo">
+        <img src="DHIAPS logo.png" class="login-logo-img" alt="DHIAPS Logo" onerror="this.src='https://via.placeholder.com/70?text=DHIAPS'">
+        <h2>Create Account</h2>
+        <p>Register as a new student</p>
+      </div>
+      <form id="registerForm">
+        <div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="regFullname" placeholder="Full Name" required></div>
+        <div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="regEmail" placeholder="Email Address" required></div>
+        <div class="login-input-group"><i class="fas fa-phone"></i><input type="tel" id="regPhone" placeholder="Phone Number"></div>
+        <div class="login-input-group"><i class="fas fa-user-circle"></i><input type="text" id="regUsername" placeholder="Username" required></div>
+        <div class="login-input-group"><i class="fas fa-graduation-cap"></i><select id="regFaculty"><option>Engineering & Technology</option><option>Business Studies</option><option>Biomedical Sciences</option></select></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="Password" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="regConfirmPassword" placeholder="Confirm Password" required></div>
+        <button type="submit" class="login-submit-btn">Register</button>
+        <p id="registerErrorMessage" class="login-error"></p>
+      </form>
+    </div>
+    
+    <div id="forgotTab" class="tab-content">
+      <div class="login-logo">
+        <img src="DHIAPS logo.png" class="login-logo-img" alt="DHIAPS Logo" onerror="this.src='https://via.placeholder.com/70?text=DHIAPS'">
+        <h2>Reset Password</h2>
+        <p>Enter your email to receive a reset code</p>
+      </div>
+      <form id="forgotPasswordForm">
+        <div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="forgotEmail" placeholder="Registered Email Address" required></div>
+        <button type="submit" class="login-submit-btn">Send Reset Code</button>
+        <p id="forgotErrorMessage" class="login-error"></p>
+      </form>
+    </div>
+    
+    <div id="resetPasswordTab" class="tab-content">
+      <div class="login-logo">
+        <img src="DHIAPS logo.png" class="login-logo-img" alt="DHIAPS Logo" onerror="this.src='https://via.placeholder.com/70?text=DHIAPS'">
+        <h2>Set New Password</h2>
+        <p>Enter the reset code and your new password</p>
+      </div>
+      <form id="resetPasswordForm">
+        <div class="login-input-group"><i class="fas fa-key"></i><input type="text" id="resetCode" placeholder="Reset Code (6 digits)" maxlength="6" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="newPassword" placeholder="New Password" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="confirmNewPassword" placeholder="Confirm New Password" required></div>
+        <button type="submit" class="login-submit-btn">Reset Password</button>
+        <p id="resetErrorMessage" class="login-error"></p>
+        <p class="login-demo-hint" style="margin-top:0.5rem;"><a href="#" onclick="switchTab('forgot'); return false;">← Back to request reset code</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN WEBSITE CONTENT -->
+<div id="mainContent" style="display: none;">
+  <header>
+    <div class="logo">
+      <img src="DHIAPS logo.png" class="logo-img" alt="DHIAPS Logo" onerror="this.src='https://via.placeholder.com/55?text=DHIAPS'">
+      <div class="logo-text">
+        <span class="logo-name">DHIAPS</span>
+        <span class="logo-full">DUNAMIS HIGHER INSTITUTE OF APPLIED PROFESSIONAL STUDIES</span>
+      </div>
+    </div>
+    <nav class="navbar">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="admission.html">Admission</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li class="dropdown">
+          <button class="dropbtn">Student Zone <i class="fas fa-chevron-down"></i></button>
+          <div class="dropdown-content">
+            <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="forum.html"><i class="fas fa-comments"></i> Forum</a>
+            <a href="application-tracking.html"><i class="fas fa-file-alt"></i> Track Application</a>
+            <a href="schools.html"><i class="fas fa-university"></i> Faculties</a>
+            <a href="faculty eng.html"><i class="fas fa-microchip"></i> Engineering & Technology</a>
+            <a href="faculty Bus.html"><i class="fas fa-chart-line"></i> Business Studies</a>
+            <a href="faculty Biom.html"><i class="fas fa-heartbeat"></i> Biomedical Sciences</a>
+          </div>
+        </li>
+        <li><a href="#" onclick="logoutUser(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu-toggle" id="mobileToggle" onclick="document.getElementById('navLinks').classList.toggle('show')">
+      <i class="fas fa-bars"></i>
+    </div>
+  </header>
+
+  <!-- News Ticker -->
+  <div class="news-ticker">
+    <div class="news-ticker-content">
+      <i class="fas fa-bullhorn"></i>
+      <span class="news-label">Latest News:</span>
+      <div class="news-slider" id="newsSlider">
+        <div class="news-item">📢 Registration for 2025 academic year is now open!</div>
+        <div class="news-item">🎓 New scholarship opportunities available for Engineering students</div>
+        <div class="news-item">📅 Mid-semester examinations start June 15th</div>
+        <div class="news-item">🏆 DHIAPS wins Best Vocational Institute Award 2024</div>
+        <div class="news-item">💻 Online learning platform now accessible 24/7</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Slider -->
+  <div class="hero-slider">
+    <div class="slides-container">
+      <div class="slide active" style="background-image: url('Image.png');">
+        <div class="slide-text-container">
+          <h2>Welcome to DHIAPS</h2>
+          <p>Empowering the next generation of professionals with quality education and practical skills.</p>
+          <a href="about.html" class="slide-btn">Learn More →</a>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('dhiapsss.jpg');">
+        <div class="slide-text-container">
+          <h2>Excellence in Education</h2>
+          <p>Building skills for a global future with modern facilities and experienced instructors.</p>
+          <a href="admission.html" class="slide-btn">Apply Now →</a>
+        </div>
+      </div>
+      <div class="slide" style="background-image: url('campus.jpg');">
+        <div class="slide-text-container">
+          <h2>Modern Learning Environment</h2>
+          <p>State-of-the-art facilities and hands-on training for real-world careers.</p>
+          <a href="schools.html" class="slide-btn">Explore Faculties →</a>
+        </div>
+      </div>
+    </div>
+    <button class="slide-prev" onclick="changeSlide(-1)">❮</button>
+    <button class="slide-next" onclick="changeSlide(1)">❯</button>
+    <div class="slide-dots" id="slideDots"></div>
+  </div>
+
+  <!-- Why Choose Section -->
+  <section class="content-section light-bg">
+    <h2>Why Choose DHIAPS?</h2>
+    <p>At DHIAPS, we are committed to providing high-quality professional education that prepares students for real-world careers. Our faculties are equipped with modern tools, experienced instructors, and hands-on training.</p>
+  </section>
+
+  <!-- Quick Links -->
+  <section class="quick-links">
+    <div class="quick-links-container">
+      <div class="quick-link-card">
+        <i class="fas fa-chalkboard-user"></i>
+        <h3>Student Dashboard</h3>
+        <p>Access your courses, results, and profile</p>
+        <a href="dashboard.html" class="quick-link-btn">Go to Dashboard →</a>
+      </div>
+      <div class="quick-link-card">
+        <i class="fas fa-comments"></i>
+        <h3>Discussion Forum</h3>
+        <p>Connect with fellow students and faculty</p>
+        <a href="forum.html" class="quick-link-btn">Join Forum →</a>
+      </div>
+      <div class="quick-link-card">
+        <i class="fas fa-file-alt"></i>
+        <h3>Application Status</h3>
+        <p>Track your admission application</p>
+        <a href="application-tracking.html" class="quick-link-btn">Check Status →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; <span id="year"></span> DHIAPS. All rights reserved.</p>
+    <div class="social-media">
+      <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ================= TAB SWITCHING =================
+  function switchTab(tabName) {
+    const tabs = ['loginTab', 'registerTab', 'forgotTab', 'resetPasswordTab'];
+    tabs.forEach(tab => {
+      const el = document.getElementById(tab);
+      if (el) el.classList.remove('active');
+    });
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`${tabName}Tab`).classList.add('active');
+    if (tabName === 'login' && btns[0]) btns[0].classList.add('active');
+    else if (tabName === 'register' && btns[1]) btns[1].classList.add('active');
+    else if (tabName === 'forgot' && btns[2]) btns[2].classList.add('active');
+  }
+
+  // ================= SLIDER =================
+  let currentSlide = 0;
+  let slideInterval;
+  let textFadeTimeout;
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('slideDots');
+
+  if (slides.length > 0) {
+    function createDots() {
+      if (!dotsContainer) return;
+      dotsContainer.innerHTML = '';
+      slides.forEach((_, index) => {
+        const dot = document.createElement('div');
+        dot.classList.add('dot');
+        if (index === 0) dot.classList.add('active');
+        dot.onclick = () => goToSlide(index);
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateDots() {
+      const dots = document.querySelectorAll('.dot');
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+      });
+    }
+
+    function resetTextAnimation() {
+      const activeSlide = document.querySelector('.slide.active');
+      if (activeSlide) {
+        const textContainer = activeSlide.querySelector('.slide-text-container');
+        if (textContainer) {
+          textContainer.style.animation = 'none';
+          textContainer.style.opacity = '1';
+          textContainer.offsetHeight;
+        }
+      }
+    }
+
+    function scheduleTextFadeOut() {
+      const activeSlide = document.querySelector('.slide.active');
+      if (activeSlide) {
+        const textContainer = activeSlide.querySelector('.slide-text-container');
+        if (textContainer) {
+          if (textFadeTimeout) clearTimeout(textFadeTimeout);
+          textFadeTimeout = setTimeout(() => {
+            textContainer.style.animation = 'fadeOutText 1s ease-in-out forwards';
+          }, 7000);
+        }
+      }
+    }
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active');
+        if (i === index) slide.classList.add('active');
+      });
+      updateDots();
+      resetTextAnimation();
+      scheduleTextFadeOut();
+    }
+
+    function changeSlide(direction) {
+      currentSlide = (currentSlide + direction + slides.length) % slides.length;
+      showSlide(currentSlide);
+      resetAutoSlide();
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      showSlide(currentSlide);
+      resetAutoSlide();
+    }
+
+    function startAutoSlide() {
+      slideInterval = setInterval(() => {
+        currentSlide = (currentSlide + 1) % slides.length;
+        showSlide(currentSlide);
+      }, 8000);
+    }
+
+    function resetAutoSlide() {
+      clearInterval(slideInterval);
+      startAutoSlide();
+    }
+
+    const slider = document.querySelector('.hero-slider');
+    if (slider) {
+      slider.addEventListener('mouseenter', () => {
+        clearInterval(slideInterval);
+        if (textFadeTimeout) clearTimeout(textFadeTimeout);
+      });
+      slider.addEventListener('mouseleave', () => {
+        startAutoSlide();
+        scheduleTextFadeOut();
+      });
+    }
+
+    createDots();
+    showSlide(0);
+    startAutoSlide();
+  }
+
+  // ================= NEWS TICKER =================
+  const newsItems = document.querySelectorAll('.news-item');
+  if (newsItems.length > 0) {
+    let newsIndex = 0;
+    setInterval(() => {
+      newsItems.forEach((item, i) => {
+        item.style.display = i === newsIndex ? 'block' : 'none';
+      });
+      newsIndex = (newsIndex + 1) % newsItems.length;
+    }, 4000);
+  }
+
+  // ================= YEAR =================
+  document.getElementById('year').innerText = new Date().getFullYear();
+
+  // ================= LOGIN =================
+  if (!localStorage.getItem('users')) {
+    localStorage.setItem('users', JSON.stringify([
+      { fullname: "John Doe", email: "john@example.com", username: "john", password: "password123", studentId: "DHIAPS25EN0001", faculty: "Engineering & Technology" },
+      { fullname: "Jane Smith", email: "jane@example.com", username: "jane", password: "password123", studentId: "DHIAPS25BS0001", faculty: "Business Studies" }
+    ]));
+  }
+
+  function logoutUser() { sessionStorage.clear(); location.reload(); }
+
+  if (sessionStorage.getItem("logged_in") === "true") {
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+  }
+
+  document.getElementById("gatewayLoginForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.username === document.getElementById("gatewayUsername").value && u.password === document.getElementById("gatewayPassword").value);
+    if (user) {
+      sessionStorage.setItem("logged_in", "true");
+      sessionStorage.setItem("current_user", JSON.stringify(user));
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("mainContent").style.display = "block";
+    } else {
+      document.getElementById("loginErrorMessage").innerText = "Invalid credentials. Try: john / password123";
+    }
+  });
+
+  document.getElementById("registerForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const users = JSON.parse(localStorage.getItem("users"));
+    const newUser = {
+      fullname: document.getElementById("regFullname").value,
+      email: document.getElementById("regEmail").value,
+      phone: document.getElementById("regPhone").value,
+      username: document.getElementById("regUsername").value,
+      password: document.getElementById("regPassword").value,
+      faculty: document.getElementById("regFaculty").value,
+      studentId: "DHIAPS25" + Math.floor(Math.random() * 9000 + 1000)
+    };
+    if (newUser.password !== document.getElementById("regConfirmPassword").value) {
+      document.getElementById("registerErrorMessage").innerText = "Passwords don't match!";
+      return;
+    }
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+    document.getElementById("registerErrorMessage").innerHTML = "<span style='color:green;'>✓ Registered! Please login.</span>";
+    setTimeout(() => switchTab('login'), 2000);
+  });
+
+  document.getElementById("forgotPasswordForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("forgotEmail").value;
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.email === email);
+    if (user) {
+      const resetCode = Math.floor(100000 + Math.random() * 900000);
+      sessionStorage.setItem(`reset_${email}`, resetCode);
+      document.getElementById("forgotErrorMessage").innerHTML = `<span style="color:green;">✓ Reset code: ${resetCode}</span>`;
+      setTimeout(() => {
+        document.getElementById("resetPasswordTab").classList.add("active");
+        document.getElementById("forgotTab").classList.remove("active");
+        sessionStorage.setItem("resetEmail", email);
+      }, 1500);
+    } else {
+      document.getElementById("forgotErrorMessage").innerText = "Email not found!";
+    }
+  });
+
+  document.getElementById("resetPasswordForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const code = document.getElementById("resetCode").value;
+    const newPass = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmNewPassword").value;
+    const email = sessionStorage.getItem("resetEmail");
+    const storedCode = sessionStorage.getItem(`reset_${email}`);
+    if (newPass !== confirm) {
+      document.getElementById("resetErrorMessage").innerText = "Passwords don't match!";
+      return;
+    }
+    if (code !== storedCode) {
+      document.getElementById("resetErrorMessage").innerText = "Invalid reset code!";
+      return;
+    }
+    if (newPass.length < 4) {
+      document.getElementById("resetErrorMessage").innerText = "Password must be at least 4 characters!";
+      return;
+    }
+    const users = JSON.parse(localStorage.getItem("users"));
+    const userIndex = users.findIndex(u => u.email === email);
+    if (userIndex !== -1) {
+      users[userIndex].password = newPass;
+      localStorage.setItem("users", JSON.stringify(users));
+      document.getElementById("resetErrorMessage").innerHTML = "<span style='color:green;'>✓ Password reset successful!</span>";
+      setTimeout(() => switchTab('login'), 2000);
+    }
+  });
+
+  // Make functions global
+  window.changeSlide = changeSlide;
+  window.switchTab = switchTab;
+  window.logoutUser = logoutUser;
+</script>
+
+</body>
+</html>

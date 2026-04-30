@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard - DHIAPS</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="faculty-dashboard-container">
+  <div class="faculty-dashboard-sidebar">
+    <div class="faculty-profile">
+      <img src="DHIAPS logo.png" alt="Logo">
+      <h3>Faculty Portal</h3>
+      <p>Dr. Samuel T.</p>
+    </div>
+    <div class="faculty-menu">
+      <a href="#" class="faculty-menu-item active" data-section="overview"><i class="fas fa-home"></i> Overview</a>
+      <a href="#" class="faculty-menu-item" data-section="courses"><i class="fas fa-book"></i> My Courses</a>
+      <a href="#" class="faculty-menu-item" data-section="students"><i class="fas fa-users"></i> Students</a>
+      <a href="#" class="faculty-menu-item" data-section="attendance"><i class="fas fa-calendar-check"></i> Attendance</a>
+      <a href="#" class="faculty-menu-item" data-section="grades"><i class="fas fa-chart-line"></i> Grades</a>
+    </div>
+  </div>
+
+  <div class="faculty-dashboard-main">
+    <!-- Overview Section -->
+    <div id="faculty-overview" class="faculty-section active">
+      <h2>Welcome, Dr. Samuel T.</h2>
+      <div class="faculty-stats">
+        <div class="faculty-stat-card"><h3>4</h3><p>Active Courses</p></div>
+        <div class="faculty-stat-card"><h3>128</h3><p>Total Students</p></div>
+        <div class="faculty-stat-card"><h3>85%</h3><p>Attendance Rate</p></div>
+        <div class="faculty-stat-card"><h3>32</h3><p>Pending Assignments</p></div>
+      </div>
+      <div class="recent-activities">
+        <h3>Recent Activities</h3>
+        <ul>
+          <li><i class="fas fa-check"></i> Graded 15 assignments for Engineering Math</li>
+          <li><i class="fas fa-user-plus"></i> 3 new students enrolled in Programming course</li>
+          <li><i class="fas fa-calendar"></i> Mid-semester exams scheduled for next week</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Courses Section -->
+    <div id="faculty-courses" class="faculty-section">
+      <h2>My Courses</h2>
+      <div class="course-management">
+        <div class="course-item">
+          <h3>Engineering Mathematics</h3>
+          <p>42 Students</p>
+          <button onclick="alert('Course management coming soon!')">Manage Course</button>
+        </div>
+        <div class="course-item">
+          <h3>Programming Fundamentals</h3>
+          <p>38 Students</p>
+          <button onclick="alert('Course management coming soon!')">Manage Course</button>
+        </div>
+        <div class="course-item">
+          <h3>Database Systems</h3>
+          <p>35 Students</p>
+          <button onclick="alert('Course management coming soon!')">Manage Course</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students Section -->
+    <div id="faculty-students" class="faculty-section">
+      <h2>Student List</h2>
+      <table class="students-table">
+        <tr><th>Student ID</th><th>Name</th><th>Course</th><th>Attendance</th></tr>
+        <tr><td>STU2024001</td><td>John Doe</td><td>Engineering Math</td><td>92%</td></tr>
+        <tr><td>STU2024002</td><td>Jane Smith</td><td>Programming</td><td>88%</td></tr>
+        <tr><td>STU2024003</td><td>Michael T.</td><td>Database</td><td>76%</td></tr>
+      </table>
+    </div>
+
+    <!-- Attendance Section -->
+    <div id="faculty-attendance" class="faculty-section">
+      <h2>Record Attendance</h2>
+      <select id="attendanceCourse">
+        <option>Engineering Mathematics</option>
+        <option>Programming Fundamentals</option>
+        <option>Database Systems</option>
+      </select>
+      <button class="attend-btn" onclick="alert('Attendance recording feature coming soon!')">Mark Attendance</button>
+    </div>
+
+    <!-- Grades Section -->
+    <div id="faculty-grades" class="faculty-section">
+      <h2>Upload Grades</h2>
+      <select id="gradeCourse">
+        <option>Engineering Mathematics</option>
+        <option>Programming Fundamentals</option>
+        <option>Database Systems</option>
+      </select>
+      <button class="grade-btn" onclick="alert('Grade upload feature coming soon!')">Upload Grades (Excel)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Simple section switching
+  document.querySelectorAll('.faculty-menu-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const section = item.getAttribute('data-section');
+      document.querySelectorAll('.faculty-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`faculty-${section}`).classList.add('active');
+      document.querySelectorAll('.faculty-menu-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+
+<style>
+.faculty-dashboard-container {
+  display: flex;
+  min-height: 100vh;
+}
+.faculty-dashboard-sidebar {
+  width: 280px;
+  background: var(--primary-green);
+  color: white;
+  padding: 2rem 1rem;
+}
+.faculty-dashboard-main {
+  flex: 1;
+  padding: 2rem;
+  background: #f5f5f5;
+}
+.faculty-section { display: none; }
+.faculty-section.active { display: block; }
+.faculty-stat-card { background: white; padding: 1rem; border-radius: 12px; text-align: center; }
+.course-item, .faculty-stat-card { background: white; margin: 1rem 0; padding: 1rem; border-radius: 12px; }
+.students-table { width: 100%; background: white; border-collapse: collapse; }
+.students-table th, .students-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+@media (max-width: 768px) {
+  .faculty-dashboard-container { flex-direction: column; }
+  .faculty-dashboard-sidebar { width: 100%; }
+}
+</style>
+</body>
+</html>

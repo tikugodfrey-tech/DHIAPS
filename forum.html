@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>DHIAPS Forum - Voice, Emojis, Stickers & Files</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; }
+    
+    :root { --primary-green: #00801c; --primary-orange: #ff6600; --dark-green: #004d1a; --light-green: #e8f5e8; --shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    
+    /* Login Overlay */
+    .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 10000; overflow-y: auto; }
+    .login-modal { background: white; border-radius: 24px; padding: 2rem; width: 90%; max-width: 400px; text-align: center; max-height: 90vh; overflow-y: auto; }
+    .login-logo-img { width: 70px; margin-bottom: 1rem; }
+    .login-input-group { display: flex; align-items: center; background: #f5f5f5; border-radius: 50px; margin-bottom: 1rem; padding: 0.15rem 1rem; border: 1px solid #ddd; }
+    .login-input-group i { color: var(--primary-green); margin-right: 0.8rem; }
+    .login-input-group input { flex: 1; padding: 0.7rem 0; border: none; background: transparent; outline: none; }
+    .login-submit-btn { width: 100%; background: var(--primary-green); color: white; border: none; padding: 0.7rem; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 0.5rem; }
+    .login-submit-btn:hover { background: var(--primary-orange); }
+    .login-error { color: red; font-size: 0.75rem; margin-top: 0.5rem; }
+    .login-demo-hint { font-size: 0.7rem; color: #888; margin-top: 1rem; }
+    .tab-btn { flex: 1; padding: 0.5rem; background: none; border: none; cursor: pointer; font-weight: bold; color: #888; }
+    .tab-btn.active { color: var(--primary-green); border-bottom: 2px solid var(--primary-green); }
+    .login-tabs { display: flex; margin-bottom: 1rem; border-bottom: 1px solid #eee; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Header */
+    header { background: var(--primary-green); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 0.8rem; }
+    .logo-img { height: 55px; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .logo-name { font-size: 1.8rem; font-weight: 800; color: white; letter-spacing: -0.5px; }
+    .logo-full { font-size: 0.7rem; font-weight: 700; color: #ffd280; letter-spacing: 0.5px; text-transform: uppercase; }
+    .navbar { margin-left: auto; }
+    .nav-links { display: flex; list-style: none; gap: 0.3rem; }
+    .nav-links li { position: relative; }
+    .nav-links a, .dropbtn { color: white; text-decoration: none; padding: 0.5rem 0.8rem; border-radius: 25px; font-size: 0.85rem; font-weight: 500; transition: all 0.3s ease; background: none; border: none; cursor: pointer; }
+    .nav-links a:hover, .dropbtn:hover { background: var(--primary-orange); transform: translateY(-2px); }
+    .nav-links a.active { background: var(--dark-orange); }
+    .dropdown-content { position: absolute; top: 100%; right: 0; background: white; min-width: 220px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1001; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; }
+    .dropdown:hover .dropdown-content { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-content a { color: #333; padding: 0.6rem 1rem; display: block; font-size: 0.8rem; transition: all 0.3s; }
+    .dropdown-content a:hover { background: var(--light-orange); color: var(--primary-orange); padding-left: 1.3rem; }
+    .mobile-menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: white; }
+    
+    /* Forum Main */
+    .forum-container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .forum-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; }
+    .new-topic-btn { background: var(--primary-green); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 30px; cursor: pointer; transition: all 0.3s; }
+    .new-topic-btn:hover { background: var(--primary-orange); transform: translateY(-2px); }
+    .forum-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .category-card { background: white; padding: 1rem; border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow); }
+    .category-card:hover { transform: translateY(-3px); background: var(--light-green); }
+    .topic-count { background: var(--light-green); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; display: inline-block; margin-top: 0.3rem; }
+    .topic-item { background: white; padding: 1rem; border-radius: 16px; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; box-shadow: var(--shadow); transition: all 0.3s; }
+    .topic-item:hover { transform: translateY(-3px); box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
+    .topic-avatar i { font-size: 2.5rem; color: var(--primary-green); }
+    .topic-info { flex: 1; }
+    .topic-info h4 { margin-bottom: 0.3rem; color: var(--primary-green); }
+    .topic-meta { font-size: 0.7rem; color: #666; display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.3rem; }
+    .topic-category { background: var(--light-green); padding: 0.2rem 0.6rem; border-radius: 20px; }
+    .topic-preview { font-size: 0.85rem; color: #555; margin-top: 0.3rem; }
+    .topic-stats { font-size: 0.7rem; color: #888; margin-top: 0.3rem; }
+    .reply-btn { background: var(--primary-orange); color: white; border: none; padding: 0.5rem 1rem; border-radius: 25px; cursor: pointer; transition: all 0.3s; }
+    .reply-btn:hover { background: var(--dark-orange); transform: scale(1.02); }
+    
+    /* Topic Detail View */
+    .topic-detail-container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+    .back-btn { background: none; border: none; color: var(--primary-green); cursor: pointer; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s; }
+    .back-btn:hover { color: var(--primary-orange); transform: translateX(-5px); }
+    .topic-card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+    .topic-header { display: flex; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eee; margin-bottom: 1rem; flex-wrap: wrap; }
+    .topic-header i { font-size: 3rem; color: var(--primary-green); }
+    .topic-detail-info h2 { margin-bottom: 0.3rem; font-size: 1.3rem; }
+    .topic-detail-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.75rem; color: #666; }
+    .topic-detail-content { font-size: 0.95rem; line-height: 1.6; }
+    .replies-section { background: white; border-radius: 20px; padding: 1.5rem; box-shadow: var(--shadow); }
+    .replies-section h3 { margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--light-green); }
+    .replies-list { max-height: 500px; overflow-y: auto; margin-bottom: 1.5rem; }
+    .reply-item { display: flex; gap: 1rem; padding: 1rem; border-bottom: 1px solid #eee; position: relative; }
+    .reply-item:last-child { border-bottom: none; }
+    .reply-avatar i { font-size: 2rem; color: #888; }
+    .reply-content { flex: 1; }
+    .reply-header { margin-bottom: 0.3rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .reply-header strong { color: var(--primary-green); margin-right: 0.5rem; font-size: 0.85rem; }
+    .reply-time { font-size: 0.65rem; color: #999; }
+    .reply-actions { margin-left: auto; display: flex; gap: 0.5rem; }
+    .reply-actions button { background: none; border: none; cursor: pointer; font-size: 0.7rem; color: #888; transition: all 0.3s; padding: 0.2rem 0.5rem; border-radius: 5px; }
+    .reply-actions button:hover { background: #f0f0f0; color: var(--primary-orange); }
+    .reply-actions .edit-reply:hover { color: var(--primary-green); }
+    .reply-actions .delete-reply:hover { color: #e74c3c; }
+    .reply-content p { font-size: 0.85rem; line-height: 1.4; margin-top: 0.3rem; }
+    .reply-attachments { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .reply-attachments img { max-width: 150px; max-height: 100px; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+    .reply-attachments img:hover { transform: scale(1.05); }
+    .reply-attachments video { max-width: 200px; max-height: 120px; border-radius: 8px; }
+    .reply-attachments audio { height: 40px; }
+    
+    /* Edit Reply Modal */
+    .edit-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 10002; }
+    .edit-modal-content { background: white; padding: 2rem; border-radius: 20px; width: 90%; max-width: 500px; position: relative; }
+    .edit-modal-content h3 { margin-bottom: 1rem; color: var(--primary-green); }
+    .edit-modal-content textarea { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; resize: vertical; margin-bottom: 1rem; font-size: 0.9rem; }
+    .edit-modal-content button { background: var(--primary-green); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 8px; cursor: pointer; margin-right: 0.5rem; transition: all 0.3s; }
+    .edit-modal-content button:hover { background: var(--primary-orange); }
+    .edit-modal-content .cancel-edit { background: #888; }
+    .edit-modal-content .cancel-edit:hover { background: #555; }
+    
+    /* WhatsApp-style Voice Recorder */
+    .voice-recorder { display: flex; align-items: center; gap: 0.5rem; background: #f0f0f0; border-radius: 30px; padding: 0.3rem 0.8rem; margin-bottom: 0.5rem; width: fit-content; }
+    .voice-recorder button { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 0.3rem; border-radius: 50%; transition: all 0.2s; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+    .voice-recorder .record-btn { color: #e74c3c; }
+    .voice-recorder .record-btn.recording { background: #e74c3c; color: white; animation: pulse 1s infinite; }
+    .voice-recorder .stop-btn { color: var(--primary-orange); }
+    .voice-recorder .play-btn { color: var(--primary-green); }
+    .voice-timer { font-size: 0.8rem; font-family: monospace; min-width: 45px; }
+    .voice-wave { display: flex; align-items: center; gap: 2px; height: 30px; }
+    .voice-wave span { width: 3px; background: var(--primary-green); border-radius: 2px; animation: wave 0.5s infinite ease alternate; }
+    .voice-wave span:nth-child(1) { animation-delay: 0s; }
+    .voice-wave span:nth-child(2) { animation-delay: 0.1s; }
+    .voice-wave span:nth-child(3) { animation-delay: 0.2s; }
+    .voice-wave span:nth-child(4) { animation-delay: 0.3s; }
+    .voice-wave span:nth-child(5) { animation-delay: 0.4s; }
+    @keyframes wave { 0% { height: 5px; } 100% { height: 20px; } }
+    @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+    
+    /* Reply Form */
+    .reply-form { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    .reply-form h4 { margin-bottom: 0.5rem; color: var(--primary-green); }
+    .toolbar { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+    .toolbar button { background: #f0f0f0; border: none; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 0.3rem; transition: all 0.3s; }
+    .toolbar button:hover { background: var(--primary-orange); color: white; }
+    .emoji-picker, .sticker-picker { display: none; flex-wrap: wrap; gap: 0.3rem; background: white; border: 1px solid #ddd; border-radius: 12px; padding: 0.5rem; margin-bottom: 0.5rem; max-width: 280px; box-shadow: var(--shadow); }
+    .emoji-picker span, .sticker-picker span { cursor: pointer; padding: 0.2rem; font-size: 1.2rem; transition: transform 0.2s; }
+    .emoji-picker span:hover, .sticker-picker span:hover { transform: scale(1.2); }
+    .sticker-picker img { width: 35px; height: 35px; object-fit: contain; }
+    .attachments-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .attachment-preview { background: #f0f0f0; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s; }
+    .attachment-preview button { background: none; border: none; cursor: pointer; color: red; font-size: 0.8rem; transition: transform 0.2s; }
+    .attachment-preview button:hover { transform: scale(1.1); }
+    #replyMessage { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 12px; font-family: inherit; resize: vertical; margin-bottom: 0.8rem; font-size: 0.85rem; transition: all 0.3s; }
+    #replyMessage:focus { outline: none; border-color: var(--primary-orange); box-shadow: 0 0 0 3px rgba(255,102,0,0.1); }
+    .submit-reply { background: var(--primary-green); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 25px; cursor: pointer; font-size: 0.85rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .submit-reply:hover { background: var(--primary-orange); transform: translateY(-2px); }
+    
+    /* Modal */
+    .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 10001; }
+    .modal-content { background: white; padding: 2rem; border-radius: 20px; width: 90%; max-width: 500px; position: relative; animation: fadeInUp 0.3s ease; }
+    .modal-content h3 { margin-bottom: 1rem; color: var(--primary-green); }
+    .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.9rem; font-family: inherit; }
+    .modal-content input:focus, .modal-content select:focus, .modal-content textarea:focus { outline: none; border-color: var(--primary-orange); }
+    .modal-content button { background: var(--primary-green); color: white; border: none; padding: 0.8rem; width: 100%; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 500; transition: all 0.3s; }
+    .modal-content button:hover { background: var(--primary-orange); }
+    .close { position: absolute; top: 1rem; right: 1rem; font-size: 1.5rem; cursor: pointer; color: #888; transition: all 0.3s; }
+    .close:hover { color: var(--primary-orange); transform: scale(1.1); }
+    
+    /* Notification */
+    .notification { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 10px; color: white; z-index: 10003; display: flex; align-items: center; gap: 0.8rem; animation: slideInRight 0.3s ease; box-shadow: var(--shadow); }
+    .notification.success { background: var(--primary-green); }
+    .notification.error { background: #e74c3c; }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    
+    /* Footer */
+    footer { background: var(--primary-green); color: white; text-align: center; padding: 2rem; margin-top: 2rem; }
+    footer p { margin: 0 0 0.5rem 0; font-size: 0.85rem; }
+    .social-media { display: flex; justify-content: center; gap: 1rem; margin-top: 0.5rem; }
+    .social-icon { color: white; font-size: 1.2rem; transition: all 0.3s; }
+    .social-icon:hover { color: var(--primary-orange); transform: translateY(-3px); }
+    
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .mobile-menu-toggle { display: block; }
+      .navbar { width: 100%; margin-left: 0; margin-top: 1rem; }
+      .nav-links { display: none; flex-direction: column; width: 100%; }
+      .nav-links.show { display: flex; }
+      .dropdown-content { position: static; opacity: 1; visibility: visible; transform: none; background: #006b16; margin-top: 0.3rem; }
+      .dropdown-content a { color: white; padding-left: 1.5rem; }
+      .topic-item { flex-direction: column; text-align: center; }
+      .topic-avatar { align-self: center; }
+      .topic-meta { justify-content: center; }
+      .reply-btn { align-self: center; margin-top: 0.5rem; }
+      .reply-item { flex-direction: column; text-align: center; }
+      .reply-header { flex-direction: column; align-items: center; }
+      .reply-actions { margin-left: 0; margin-top: 0.5rem; justify-content: center; }
+      .topic-header { flex-direction: column; text-align: center; }
+      .logo-name { font-size: 1.3rem; }
+      .logo-full { font-size: 0.55rem; }
+      .forum-categories { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .forum-categories { grid-template-columns: 1fr; }
+      .toolbar { justify-content: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-modal">
+    <div class="login-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+    </div>
+    <div id="loginTab" class="tab-content active">
+      <div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Welcome Back</h2><p>Login to join the forum</p></div>
+      <form onsubmit="event.preventDefault(); handleLogin()">
+        <div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="loginUsername" placeholder="Username" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="loginPassword" placeholder="Password" required></div>
+        <button type="submit" class="login-submit-btn">Login</button>
+        <p id="loginError" class="login-error"></p>
+      </form>
+      <p class="login-demo-hint">Demo: john / password123 | jane / password123</p>
+    </div>
+    <div id="registerTab" class="tab-content">
+      <div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Create Account</h2><p>Register to join discussions</p></div>
+      <form onsubmit="event.preventDefault(); handleRegister()">
+        <div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="regFullname" placeholder="Full Name" required></div>
+        <div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="regEmail" placeholder="Email" required></div>
+        <div class="login-input-group"><i class="fas fa-user-circle"></i><input type="text" id="regUsername" placeholder="Username" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="Password" required></div>
+        <div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="regConfirm" placeholder="Confirm Password" required></div>
+        <button type="submit" class="login-submit-btn">Register</button>
+        <p id="registerError" class="login-error"></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN FORUM -->
+<div id="mainContent" style="display: none;">
+  <header>
+    <div class="logo"><img src="DHIAPS logo.png" class="logo-img" onerror="this.src='https://via.placeholder.com/55'"><div class="logo-text"><span class="logo-name">DHIAPS Forum</span><span class="logo-full">Connect, Share, Learn</span></div></div>
+    <nav class="navbar">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="forum.html" class="active">Forum</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('show')"><i class="fas fa-bars"></i></div>
+  </header>
+
+  <!-- Forum Main View -->
+  <div id="forumView">
+    <div class="forum-container">
+      <div class="forum-header">
+        <h2><i class="fas fa-comments"></i> Student Forum</h2>
+        <button class="new-topic-btn" onclick="showNewTopicModal()"><i class="fas fa-plus"></i> New Topic</button>
+      </div>
+      <div id="categoriesContainer" class="forum-categories"></div>
+      <div id="topicsContainer" class="topics-list"></div>
+    </div>
+  </div>
+
+  <!-- Topic Detail View -->
+  <div id="topicDetailView" style="display: none;">
+    <div class="topic-detail-container">
+      <button class="back-btn" onclick="backToForum()"><i class="fas fa-arrow-left"></i> Back to Forum</button>
+      <div id="topicCard" class="topic-card"></div>
+      <div class="replies-section">
+        <h3><i class="fas fa-reply-all"></i> Replies (<span id="replyCount">0</span>)</h3>
+        <div id="repliesList"></div>
+        <div class="reply-form">
+          <h4>Post a Reply</h4>
+          <div class="toolbar">
+            <button onclick="toggleEmoji()"><i class="far fa-smile"></i> Emoji</button>
+            <button onclick="toggleSticker()"><i class="fas fa-sticky-note"></i> Sticker</button>
+            <button onclick="showVoiceRecorder()"><i class="fas fa-microphone"></i> Voice</button>
+            <button onclick="uploadFile()"><i class="fas fa-paperclip"></i> Attach</button>
+          </div>
+          <div id="emojiPicker" class="emoji-picker"></div>
+          <div id="stickerPicker" class="sticker-picker"></div>
+          <div id="voiceRecorderContainer" class="voice-recorder" style="display: none;">
+            <button class="record-btn" onclick="startVoiceRecording()"><i class="fas fa-microphone"></i></button>
+            <button class="stop-btn" onclick="stopVoiceRecording()" style="display: none;"><i class="fas fa-stop"></i></button>
+            <button class="play-btn" onclick="playVoiceRecording()" style="display: none;"><i class="fas fa-play"></i></button>
+            <span class="voice-timer">0:00</span>
+            <div class="voice-wave" style="display: none;"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div id="attachmentsPreview" class="attachments-preview"></div>
+          <input type="file" id="fileInput" style="display:none" onchange="handleFile(this)" accept="image/*,video/*,audio/*,application/pdf">
+          <textarea id="replyMessage" rows="4" placeholder="Write your reply here... Use emojis, stickers, voice, or attach files!"></textarea>
+          <button class="submit-reply" onclick="submitReply()"><i class="fas fa-paper-plane"></i> Post Reply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Topic Modal -->
+  <div id="newTopicModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close" onclick="closeNewTopicModal()">&times;</span>
+      <h3><i class="fas fa-plus-circle"></i> Create New Topic</h3>
+      <input type="text" id="topicTitle" placeholder="Topic Title" required>
+      <select id="topicCategory">
+        <option value="General">General</option>
+        <option value="Programming & Tech">Programming & Tech</option>
+        <option value="Career & Jobs">Career & Jobs</option>
+      </select>
+      <textarea id="topicContent" rows="5" placeholder="Write your message here..." required></textarea>
+      <button onclick="createTopic()">Post Topic</button>
+    </div>
+  </div>
+
+  <!-- Edit Reply Modal -->
+  <div id="editReplyModal" class="edit-modal" style="display: none;">
+    <div class="edit-modal-content">
+      <h3><i class="fas fa-edit"></i> Edit Reply</h3>
+      <textarea id="editReplyContent" rows="4" placeholder="Edit your reply..."></textarea>
+      <button onclick="saveEditedReply()">Save Changes</button>
+      <button class="cancel-edit" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; <span id="year"></span> DHIAPS Forum. All rights reserved.</p>
+    <div class="social-media">
+      <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+      <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ================= DATA =================
+  let currentTopicId = null;
+  let currentFilter = "all";
+  let tempAttachments = [];
+  let editingReplyId = null;
+  let editingTopicId = null;
+  
+  // Voice recording variables
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordingTimer = null;
+  let recordingSeconds = 0;
+  let recordedAudioBlob = null;
+  let recordedAudioUrl = null;
+  
+  const emojis = ['😀','😂','🥰','😎','🤔','👍','❤️','🎉','🔥','💯','✅','🙏','😢','😡','🤣','😍','😱','🥳','🤗','😇'];
+  const stickers = [
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f600.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f602.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f60d.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f60e.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f44d.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f389.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f64f.png',
+    'https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f4aa.png'
+  ];
+  
+  function initData() {
+    if (!localStorage.getItem("forum_topics")) {
+      localStorage.setItem("forum_topics", JSON.stringify([
+        { id: 1, title: "Welcome to DHIAPS Forum! 🎉", category: "General", author: "Admin", authorUsername: "admin", content: "Welcome everyone! This is our official forum. You can send voice messages, emojis, stickers, and attach files!", replies: [], createdAt: new Date().toISOString() },
+        { id: 2, title: "Need help with JavaScript 💻", category: "Programming & Tech", author: "John Doe", authorUsername: "john", content: "Can anyone help me with JavaScript closures? I'm stuck!", replies: [], createdAt: new Date().toISOString() },
+        { id: 3, title: "Share your study tips 📚", category: "General", author: "Jane Smith", authorUsername: "jane", content: "What are your best study techniques for exams?", replies: [], createdAt: new Date().toISOString() }
+      ]));
+    }
+    if (!localStorage.getItem("users")) {
+      localStorage.setItem("users", JSON.stringify([
+        { fullname: "John Doe", username: "john", password: "password123", studentId: "DHIAPS25EN0001", faculty: "Engineering" },
+        { fullname: "Jane Smith", username: "jane", password: "password123", studentId: "DHIAPS25BS0001", faculty: "Business" },
+        { fullname: "Admin User", username: "admin", password: "admin123", studentId: "ADMIN001", faculty: "Administration" }
+      ]));
+    }
+  }
+  
+  function getCurrentUser() { const u = sessionStorage.getItem("current_user"); return u ? JSON.parse(u) : null; }
+  function escapeHtml(t) { if (!t) return ''; return t.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+  function formatDate(d) { const diff = Math.floor((new Date() - new Date(d)) / 60000); if (diff < 1) return 'just now'; if (diff < 60) return diff + ' min ago'; if (diff < 1440) return Math.floor(diff/60) + ' hours ago'; return Math.floor(diff/1440) + ' days ago'; }
+  function showNotification(msg, type = 'success') { const n = document.createElement('div'); n.className = `notification ${type}`; n.innerHTML = '<i class="fas fa-check-circle"></i> ' + msg; document.body.appendChild(n); setTimeout(() => n.remove(), 3000); }
+  
+  // ================= AUTHENTICATION =================
+  function switchTab(tab) {
+    document.getElementById("loginTab").classList.toggle("active", tab === 'login');
+    document.getElementById("registerTab").classList.toggle("active", tab === 'register');
+    const btns = document.querySelectorAll(".tab-btn");
+    btns.forEach((btn, i) => btn.classList.toggle("active", (tab === 'login' && i === 0) || (tab === 'register' && i === 1)));
+  }
+  
+  function handleLogin() {
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.username === document.getElementById("loginUsername").value && u.password === document.getElementById("loginPassword").value);
+    if (user) {
+      sessionStorage.setItem("logged_in", "true");
+      sessionStorage.setItem("current_user", JSON.stringify(user));
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("mainContent").style.display = "block";
+      loadTopics();
+      showNotification(`Welcome ${user.fullname}!`);
+    } else {
+      document.getElementById("loginError").innerText = "Invalid credentials. Try: john / password123";
+    }
+  }
+  
+  function handleRegister() {
+    const users = JSON.parse(localStorage.getItem("users"));
+    if (document.getElementById("regPassword").value !== document.getElementById("regConfirm").value) {
+      document.getElementById("registerError").innerText = "Passwords don't match!"; return;
+    }
+    const newUser = {
+      fullname: document.getElementById("regFullname").value,
+      email: document.getElementById("regEmail").value,
+      username: document.getElementById("regUsername").value,
+      password: document.getElementById("regPassword").value,
+      studentId: "DHIAPS25" + Math.floor(Math.random() * 9000 + 1000),
+      faculty: "General"
+    };
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+    document.getElementById("registerError").innerHTML = "<span style='color:green;'>✓ Registered! Please login.</span>";
+    setTimeout(() => switchTab('login'), 1500);
+  }
+  
+  function logout() { sessionStorage.clear(); location.reload(); }
+  
+  // ================= FORUM FUNCTIONS =================
+  function loadTopics() {
+    let topics = JSON.parse(localStorage.getItem("forum_topics"));
+    let filtered = currentFilter === "all" ? topics : topics.filter(t => t.category === currentFilter);
+    filtered.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    const totals = [topics.length, topics.filter(t=>t.category==='General').length, topics.filter(t=>t.category==='Programming & Tech').length, topics.filter(t=>t.category==='Career & Jobs').length];
+    document.getElementById("categoriesContainer").innerHTML = `
+      <div class="category-card" onclick="filterTopics('all')"><i class="fas fa-globe"></i><h3>All Topics</h3><span class="topic-count">${totals[0]}</span></div>
+      <div class="category-card" onclick="filterTopics('General')"><i class="fas fa-chat"></i><h3>General</h3><span class="topic-count">${totals[1]}</span></div>
+      <div class="category-card" onclick="filterTopics('Programming & Tech')"><i class="fas fa-code"></i><h3>Tech</h3><span class="topic-count">${totals[2]}</span></div>
+      <div class="category-card" onclick="filterTopics('Career & Jobs')"><i class="fas fa-briefcase"></i><h3>Career</h3><span class="topic-count">${totals[3]}</span></div>
+    `;
+    
+    if (filtered.length === 0) { document.getElementById("topicsContainer").innerHTML = '<div style="text-align:center;padding:2rem;">No topics yet. Create one!</div>'; return; }
+    document.getElementById("topicsContainer").innerHTML = filtered.map(t => `
+      <div class="topic-item"><div class="topic-avatar"><i class="fas fa-user-circle"></i></div>
+      <div class="topic-info"><h4>${escapeHtml(t.title)}</h4><div class="topic-meta"><span>By ${escapeHtml(t.author)}</span><span>${formatDate(t.createdAt)}</span><span class="topic-category">${escapeHtml(t.category)}</span></div>
+      <p class="topic-preview">${escapeHtml(t.content.substring(0, 100))}${t.content.length > 100 ? '...' : ''}</p>
+      <div class="topic-stats"><i class="fas fa-comment"></i> ${t.replies.length} replies</div></div>
+      <button class="reply-btn" onclick="viewTopic(${t.id})">View →</button></div>
+    `).join('');
+  }
+  
+  function filterTopics(cat) { currentFilter = cat; loadTopics(); }
+  
+  function viewTopic(id) {
+    currentTopicId = id;
+    const topics = JSON.parse(localStorage.getItem("forum_topics"));
+    const topic = topics.find(t => t.id === id);
+    if (!topic) return;
+    document.getElementById("forumView").style.display = "none";
+    document.getElementById("topicDetailView").style.display = "block";
+    document.getElementById("replyCount").innerText = topic.replies.length;
+    
+    document.getElementById("topicCard").innerHTML = `
+      <div class="topic-header"><i class="fas fa-user-circle"></i><div class="topic-detail-info"><h2>${escapeHtml(topic.title)}</h2><div class="topic-detail-meta"><span>By ${escapeHtml(topic.author)}</span><span>${formatDate(topic.createdAt)}</span><span class="topic-category">${escapeHtml(topic.category)}</span></div></div></div>
+      <div class="topic-detail-content"><p>${escapeHtml(topic.content)}</p></div>
+    `;
+    
+    loadReplies();
+  }
+  
+  function loadReplies() {
+    const topics = JSON.parse(localStorage.getItem("forum_topics"));
+    const topic = topics.find(t => t.id === currentTopicId);
+    const currentUser = getCurrentUser();
+    
+    if (!topic || !topic.replies.length) { 
+      document.getElementById("repliesList").innerHTML = '<div style="text-align:center;padding:2rem;">No replies yet. Be the first!</div>'; 
+      return; 
+    }
+    
+    document.getElementById("repliesList").innerHTML = topic.replies.map(r => `
+      <div class="reply-item" data-reply-id="${r.id}">
+        <div class="reply-avatar"><i class="fas fa-user-circle"></i></div>
+        <div class="reply-content">
+          <div class="reply-header">
+            <strong>${escapeHtml(r.author)}</strong>
+            <span class="reply-time">${formatDate(r.createdAt)}</span>
+            ${r.edited ? '<span style="font-size:0.6rem; color:#999;">(edited)</span>' : ''}
+            <div class="reply-actions">
+              ${(currentUser && (currentUser.username === r.authorUsername || currentUser.role === 'admin')) ? `
+                <button class="edit-reply" onclick="openEditModal(${r.id})"><i class="fas fa-edit"></i> Edit</button>
+                <button class="delete-reply" onclick="deleteReply(${r.id})"><i class="fas fa-trash-alt"></i> Delete</button>
+              ` : ''}
+            </div>
+          </div>
+          <p>${escapeHtml(r.content)}</p>
+          ${r.attachments ? `<div class="reply-attachments">${r.attachments.map(a => a.type === 'image' ? `<img src="${a.url}" onclick="window.open('${a.url}')">` : a.type === 'audio' ? `<audio controls src="${a.url}"></audio>` : `<a href="${a.url}" download><i class="fas fa-file"></i> ${a.name}</a>`).join('')}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  function backToForum() { 
+    currentTopicId = null; 
+    tempAttachments = []; 
+    recordedAudioBlob = null;
+    recordedAudioUrl = null;
+    document.getElementById("attachmentsPreview").innerHTML = ""; 
+    document.getElementById("replyMessage").value = "";
+    document.getElementById("voiceRecorderContainer").style.display = "none";
+    document.getElementById("forumView").style.display = "block"; 
+    document.getElementById("topicDetailView").style.display = "none"; 
+    loadTopics(); 
+  }
+  
+  // ================= SUBMIT REPLY =================
+  function submitReply() {
+    const msg = document.getElementById("replyMessage").value;
+    const user = getCurrentUser();
+    if (!user) { alert("Please login!"); return; }
+    if (!msg.trim() && tempAttachments.length === 0 && !recordedAudioBlob) { alert("Write a message or add an attachment!"); return; }
+    if (!currentTopicId) { alert("Error: No topic selected!"); return; }
+    
+    if (recordedAudioBlob) {
+      const audioUrl = URL.createObjectURL(recordedAudioBlob);
+      tempAttachments.push({ id: Date.now(), type: 'audio', url: audioUrl, name: `voice_${Date.now()}.webm` });
+    }
+    
+    const topics = JSON.parse(localStorage.getItem("forum_topics"));
+    const topicIndex = topics.findIndex(t => t.id === currentTopicId);
+    if (topicIndex !== -1) {
+      if (!topics[topicIndex].replies) topics[topicIndex].replies = [];
+      topics[topicIndex].replies.push({ 
+        id: Date.now(), 
+        author: user.fullname,
+        authorUsername: user.username,
+        content: msg.trim() || "(Attachment)", 
+        attachments: [...tempAttachments], 
+        createdAt: new Date().toISOString(),
+        edited: false
+      });
+      localStorage.setItem("forum_topics", JSON.stringify(topics));
+      
+      document.getElementById("replyMessage").value = "";
+      tempAttachments = [];
+      recordedAudioBlob = null;
+      recordedAudioUrl = null;
+      document.getElementById("attachmentsPreview").innerHTML = "";
+      document.getElementById("voiceRecorderContainer").style.display = "none";
+      
+      loadReplies();
+      document.getElementById("replyCount").innerText = topics[topicIndex].replies.length;
+      showNotification("Reply posted!");
+    }
+  }
+  
+  // ================= EDIT REPLY =================
+  function openEditModal(replyId) {
+    editingReplyId = replyId;
+    const topics = JSON.parse(localStorage.getItem("forum_topics"));
+    const topic = topics.find(t => t.id === currentTopicId);
+    const reply = topic.replies.find(r => r.id === replyId);
+    if (reply) {
+      document.getElementById("editReplyContent").value = reply.content;
+      document.getElementById("editReplyModal").style.display = "flex";
+    }
+  }
+  
+  function closeEditModal() {
+    document.getElementById("editReplyModal").style.display = "none";
+    editingReplyId = null;
+  }
+  
+  function saveEditedReply() {
+    const newContent = document.getElementById("editReplyContent").value;
+    if (!newContent.trim()) {
+      alert("Reply cannot be empty!");
+      return;
+    }
+    
+    const topics = JSON.parse(localStorage.getItem("forum_topics"));
+    const topicIndex = topics.findIndex(t => t.id === currentTopicId);
+    if (topicIndex !== -1) {
+      const replyIndex = topics[topicIndex].replies.findIndex(r => r.id === editingReplyId);
+      if (replyIndex !== -1) {
+        topics[topicIndex].replies[replyIndex].content = newContent;
+        topics[topicIndex].replies[replyIndex].edited = true;
+        topics[topicIndex].replies[replyIndex].editedAt = new Date().toISOString();
+        localStorage.setItem("forum_topics", JSON.stringify(topics));
+        closeEditModal();
+        loadReplies();
+        showNotification("Reply edited successfully!");
+      }
+    }
+  }
+  
+  // ================= DELETE REPLY =================
+  function deleteReply(replyId) {
+    if (confirm("Are you sure you want to delete this reply? This action cannot be undone.")) {
+      const topics = JSON.parse(localStorage.getItem("forum_topics"));
+      const topicIndex = topics.findIndex(t => t.id === currentTopicId);
+      if (topicIndex !== -1) {
+        topics[topicIndex].replies = topics[topicIndex].replies.filter(r => r.id !== replyId);
+        localStorage.setItem("forum_topics", JSON.stringify(topics));
+        loadReplies();
+        document.getElementById("replyCount").innerText = topics[topicIndex].replies.length;
+        showNotification("Reply deleted successfully!");
+      }
+    }
+  }
+  
+  // ========== WHATSAPP-STYLE VOICE RECORDING ==========
+  function showVoiceRecorder() { document.getElementById("voiceRecorderContainer").style.display = "flex"; }
+  
+  function formatTime(seconds) { const mins = Math.floor(seconds / 60); const secs = seconds % 60; return `${mins}:${secs.toString().padStart(2, '0')}`; }
+  
+  async function startVoiceRecording() {
+    const recordBtn = document.querySelector("#voiceRecorderContainer .record-btn");
+    const stopBtn = document.querySelector("#voiceRecorderContainer .stop-btn");
+    const playBtn = document.querySelector("#voiceRecorderContainer .play-btn");
+    const timerSpan = document.querySelector("#voiceRecorderContainer .voice-timer");
+    const waveDiv = document.querySelector("#voiceRecorderContainer .voice-wave");
+    
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        recordedAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        recordedAudioUrl = URL.createObjectURL(recordedAudioBlob);
+        playBtn.style.display = "inline-block";
+        stopBtn.style.display = "none";
+        recordBtn.style.display = "inline-block";
+        recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        recordBtn.classList.remove("recording");
+        waveDiv.style.display = "none";
+        clearInterval(recordingTimer);
+        showNotification("Voice recorded! " + formatTime(recordingSeconds));
+        stream.getTracks().forEach(t => t.stop());
+      };
+      
+      mediaRecorder.start();
+      recordingSeconds = 0;
+      timerSpan.innerText = "0:00";
+      waveDiv.style.display = "flex";
+      recordBtn.style.display = "none";
+      stopBtn.style.display = "inline-block";
+      playBtn.style.display = "none";
+      recordBtn.classList.add("recording");
+      
+      recordingTimer = setInterval(() => {
+        recordingSeconds++;
+        timerSpan.innerText = formatTime(recordingSeconds);
+      }, 1000);
+    } catch(err) { alert("Microphone access denied!"); }
+  }
+  
+  function stopVoiceRecording() { if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop(); }
+  function playVoiceRecording() { if (recordedAudioUrl) { const audio = new Audio(recordedAudioUrl); audio.play(); } }
+  
+  // ================= EMOJIS & STICKERS =================
+  function toggleEmoji() { const p = document.getElementById("emojiPicker"); const s = document.getElementById("stickerPicker"); if (s) s.style.display = "none"; p.style.display = p.style.display === "none" ? "flex" : "none"; if (p.style.display === "flex") p.innerHTML = emojis.map(e => `<span onclick="addEmoji('${e}')">${e}</span>`).join(''); }
+  function addEmoji(e) { const t = document.getElementById("replyMessage"); t.value += e; t.focus(); document.getElementById("emojiPicker").style.display = "none"; }
+  
+  function toggleSticker() { const p = document.getElementById("stickerPicker"); const e = document.getElementById("emojiPicker"); if (e) e.style.display = "none"; p.style.display = p.style.display === "none" ? "flex" : "none"; if (p.style.display === "flex") p.innerHTML = stickers.map(s => `<span onclick="addSticker('${s}')"><img src="${s}" width="35"></span>`).join(''); }
+  function addSticker(url) { tempAttachments.push({ id: Date.now(), type: 'image', url: url, name: 'sticker.png' }); addAttachmentPreview(Date.now(), 'Sticker', 'sticker'); document.getElementById("stickerPicker").style.display = "none"; showNotification("Sticker added!"); }
+  
+  // ================= FILE UPLOAD =================
+  function uploadFile() { document.getElementById("fileInput").click(); }
+  function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { alert("File too large! Max 10MB."); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => { let type = file.type.startsWith('image/') ? 'image' : 'file'; tempAttachments.push({ id: Date.now(), type: type, url: e.target.result, name: file.name }); addAttachmentPreview(Date.now(), file.name, type); };
+    reader.readAsDataURL(file);
+    input.value = "";
+  }
+  function addAttachmentPreview(id, name, type) { const c = document.getElementById("attachmentsPreview"); const d = document.createElement("div"); d.className = "attachment-preview"; d.id = `att_${id}`; d.innerHTML = `${type === 'image' ? '<i class="fas fa-image"></i>' : '<i class="fas fa-file"></i>'} <span>${name.length > 20 ? name.substring(0,20)+'...' : name}</span> <button onclick="removeAttachment(${id})"><i class="fas fa-times"></i></button>`; c.appendChild(d); }
+  function removeAttachment(id) { tempAttachments = tempAttachments.filter(a => a.id !== id); const el = document.getElementById(`att_${id}`); if (el) el.remove(); }
+  
+  // ================= NEW TOPIC =================
+  function showNewTopicModal() { document.getElementById("newTopicModal").style.display = "flex"; }
+  function closeNewTopicModal() { document.getElementById("newTopicModal").style.display = "none"; document.getElementById("topicTitle").value = ""; document.getElementById("topicContent").value = ""; }
+  function createTopic() {
+    const user = getCurrentUser();
+    if (!user) { alert("Please login!"); return; }
+    const title = document.getElementById("topicTitle").value;
+    const content = document.getElementById("topicContent").value;
+    if (!title.trim() || !content.trim()) { alert("Please fill in both title and content!"); return; }
+    const topics = JSON.parse(localStorage.getItem("forum_topics"));
+    topics.push({ id: Date.now(), title: title, category: document.getElementById("topicCategory").value, author: user.fullname, authorUsername: user.username, content: content, replies: [], createdAt: new Date().toISOString() });
+    localStorage.setItem("forum_topics", JSON.stringify(topics));
+    closeNewTopicModal();
+    loadTopics();
+    showNotification("Topic created!");
+  }
+  
+  // ================= INITIALIZATION =================
+  initData();
+  document.getElementById("year").innerText = new Date().getFullYear();
+  
+  if (sessionStorage.getItem("logged_in") === "true") {
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+    loadTopics();
+  }
+  
+  // Make functions global
+  window.switchTab = switchTab;
+  window.filterTopics = filterTopics;
+  window.viewTopic = viewTopic;
+  window.backToForum = backToForum;
+  window.submitReply = submitReply;
+  window.openEditModal = openEditModal;
+  window.closeEditModal = closeEditModal;
+  window.saveEditedReply = saveEditedReply;
+  window.deleteReply = deleteReply;
+  window.toggleEmoji = toggleEmoji;
+  window.toggleSticker = toggleSticker;
+  window.addEmoji = addEmoji;
+  window.addSticker = addSticker;
+  window.showVoiceRecorder = showVoiceRecorder;
+  window.startVoiceRecording = startVoiceRecording;
+  window.stopVoiceRecording = stopVoiceRecording;
+  window.playVoiceRecording = playVoiceRecording;
+  window.uploadFile = uploadFile;
+  window.handleFile = handleFile;
+  window.removeAttachment = removeAttachment;
+  window.showNewTopicModal = showNewTopicModal;
+  window.closeNewTopicModal = closeNewTopicModal;
+  window.createTopic = createTopic;
+  window.logout = logout;
+  window.handleLogin = handleLogin;
+  window.handleRegister = handleRegister;
+</script>
+
+</body>
+</html>

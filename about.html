@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>DHIAPS - About Us</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; line-height: 1.6; }
+    :root { --primary-green: #00801c; --primary-orange: #ff6600; --dark-green: #004d1a; --light-green: #e8f5e8; --dark-orange: #cc5200; --light-orange: #fff3e0; --shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+    .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 10000; padding: 1rem; }
+    .login-modal { background: white; border-radius: 24px; padding: 2rem; width: 90%; max-width: 400px; text-align: center; max-height: 90vh; overflow-y: auto; }
+    .login-logo-img { width: 70px; margin-bottom: 1rem; }
+    .login-logo h2 { color: var(--primary-green); margin-bottom: 0.2rem; }
+    .login-logo p { color: #666; font-size: 0.8rem; }
+    .login-tabs { display: flex; margin-bottom: 1rem; border-bottom: 1px solid #eee; }
+    .tab-btn { flex: 1; padding: 0.5rem; background: none; border: none; cursor: pointer; font-weight: bold; color: #888; }
+    .tab-btn.active { color: var(--primary-green); border-bottom: 2px solid var(--primary-green); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .login-input-group { display: flex; align-items: center; background: #f5f5f5; border-radius: 50px; margin-bottom: 1rem; padding: 0.15rem 1rem; border: 1px solid #ddd; }
+    .login-input-group i { color: var(--primary-green); margin-right: 0.8rem; }
+    .login-input-group input, .login-input-group select { flex: 1; padding: 0.7rem 0; border: none; background: transparent; outline: none; font-size: 0.9rem; }
+    .login-submit-btn { width: 100%; background: var(--primary-green); color: white; border: none; padding: 0.7rem; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 0.5rem; }
+    .login-submit-btn:hover { background: var(--primary-orange); }
+    .login-error { color: red; font-size: 0.75rem; margin-top: 0.5rem; }
+    .login-demo-hint { font-size: 0.7rem; color: #888; margin-top: 1rem; }
+
+    header { background: var(--primary-green); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 0.8rem; }
+    .logo-img { height: 55px; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .logo-name { font-size: 1.8rem; font-weight: 800; color: white; letter-spacing: -0.5px; }
+    .logo-full { font-size: 0.7rem; font-weight: 700; color: #ffd280; letter-spacing: 0.5px; text-transform: uppercase; }
+    .navbar { margin-left: auto; }
+    .nav-links { display: flex; list-style: none; gap: 0.3rem; }
+    .nav-links li { position: relative; }
+    .nav-links a, .dropbtn { color: white; text-decoration: none; padding: 0.5rem 0.8rem; border-radius: 25px; font-size: 0.85rem; font-weight: 500; transition: all 0.3s ease; background: none; border: none; cursor: pointer; }
+    .nav-links a:hover, .dropbtn:hover { background: var(--primary-orange); transform: translateY(-2px); }
+    .nav-links a.active { background: var(--dark-orange); }
+    .dropdown-content { position: absolute; top: 100%; right: 0; background: white; min-width: 220px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1001; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; }
+    .dropdown:hover .dropdown-content { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-content a { color: #333; padding: 0.6rem 1rem; display: block; font-size: 0.8rem; transition: all 0.3s; }
+    .dropdown-content a:hover { background: var(--light-orange); color: var(--primary-orange); padding-left: 1.3rem; }
+    .mobile-menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: white; }
+
+    .content-section { padding: 3rem 2rem; text-align: center; }
+    .light-bg { background: var(--light-green); }
+    .content-section h1, .content-section h2 { font-size: 2rem; color: var(--primary-green); margin-bottom: 1rem; }
+    .about-container { display: flex; gap: 2rem; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; align-items: center; }
+    .about-text { flex: 1; text-align: left; }
+    .about-image { flex: 1; }
+    .about-image img { width: 100%; border-radius: 12px; box-shadow: var(--shadow); }
+    .vm-container { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; max-width: 1000px; margin: 2rem auto 0; }
+    .vm-card { background: white; border-radius: 16px; padding: 2rem; flex: 1; min-width: 250px; box-shadow: var(--shadow); transition: transform 0.3s; }
+    .vm-card:hover { transform: translateY(-5px); }
+    .vm-card i { font-size: 2.5rem; color: var(--primary-green); margin-bottom: 1rem; }
+
+    footer { background: var(--primary-green); color: white; text-align: center; padding: 2rem; margin-top: 2rem; }
+    .social-media { display: flex; justify-content: center; gap: 1rem; margin-top: 0.5rem; }
+    .social-icon { color: white; font-size: 1.2rem; transition: all 0.3s; }
+    .social-icon:hover { color: var(--primary-orange); transform: translateY(-3px); }
+
+    @media (max-width: 768px) {
+      .mobile-menu-toggle { display: block; }
+      .navbar { width: 100%; margin-left: 0; margin-top: 1rem; }
+      .nav-links { display: none; flex-direction: column; width: 100%; }
+      .nav-links.show { display: flex; }
+      .dropdown-content { position: static; opacity: 1; visibility: visible; transform: none; background: #006b16; margin-top: 0.3rem; }
+      .dropdown-content a { color: white; padding-left: 1.5rem; }
+      .about-container { flex-direction: column; }
+      .logo-name { font-size: 1.3rem; }
+      .logo-full { font-size: 0.55rem; }
+      .content-section h1, .content-section h2 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-modal">
+    <div class="login-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      <button class="tab-btn" onclick="switchTab('forgot')">Forgot Password?</button>
+    </div>
+    <div id="loginTab" class="tab-content active">
+      <div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Welcome Back</h2><p>Login to access your student portal</p></div>
+      <form id="gatewayLoginForm"><div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="gatewayUsername" placeholder="Username" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="gatewayPassword" placeholder="Password" required></div><button type="submit" class="login-submit-btn">Login</button><p id="loginErrorMessage" class="login-error"></p></form>
+      <p class="login-demo-hint">Demo: john / password123 &nbsp;|&nbsp; jane / password123</p>
+    </div>
+    <div id="registerTab" class="tab-content"><div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Create Account</h2><p>Register as a new student</p></div><form id="registerForm"><div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="regFullname" placeholder="Full Name" required></div><div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="regEmail" placeholder="Email Address" required></div><div class="login-input-group"><i class="fas fa-phone"></i><input type="tel" id="regPhone" placeholder="Phone Number"></div><div class="login-input-group"><i class="fas fa-user-circle"></i><input type="text" id="regUsername" placeholder="Username" required></div><div class="login-input-group"><i class="fas fa-graduation-cap"></i><select id="regFaculty"><option>Engineering & Technology</option><option>Business Studies</option><option>Biomedical Sciences</option></select></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="Password" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="regConfirmPassword" placeholder="Confirm Password" required></div><button type="submit" class="login-submit-btn">Register</button><p id="registerErrorMessage" class="login-error"></p></form></div>
+    <div id="forgotTab" class="tab-content"><div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Reset Password</h2><p>Enter your email</p></div><form id="forgotPasswordForm"><div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="forgotEmail" placeholder="Registered Email Address" required></div><button type="submit" class="login-submit-btn">Send Reset Code</button><p id="forgotErrorMessage" class="login-error"></p></form></div>
+    <div id="resetPasswordTab" class="tab-content"><div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Set New Password</h2><p>Enter reset code and new password</p></div><form id="resetPasswordForm"><div class="login-input-group"><i class="fas fa-key"></i><input type="text" id="resetCode" placeholder="Reset Code (6 digits)" maxlength="6" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="newPassword" placeholder="New Password" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="confirmNewPassword" placeholder="Confirm Password" required></div><button type="submit" class="login-submit-btn">Reset Password</button><p id="resetErrorMessage" class="login-error"></p></form></div>
+  </div>
+</div>
+
+<div id="mainContent" style="display: none;">
+  <header>
+    <div class="logo"><img src="DHIAPS logo.png" class="logo-img" onerror="this.src='https://via.placeholder.com/55'"><div class="logo-text"><span class="logo-name">DHIAPS</span><span class="logo-full">DUNAMIS HIGHER INSTITUTE OF APPLIED PROFESSIONAL STUDIES</span></div></div>
+    <nav class="navbar"><ul class="nav-links" id="navLinks"><li><a href="index.html">Home</a></li><li><a href="about.html" class="active">About</a></li><li><a href="admission.html">Admission</a></li><li><a href="contact.html">Contact</a></li><li class="dropdown"><button class="dropbtn">Student Zone <i class="fas fa-chevron-down"></i></button><div class="dropdown-content"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a><a href="forum.html"><i class="fas fa-comments"></i> Forum</a><a href="application-tracking.html"><i class="fas fa-file-alt"></i> Track Application</a><a href="schools.html"><i class="fas fa-university"></i> Faculties</a><a href="faculty eng.html"><i class="fas fa-microchip"></i> Engineering & Technology</a><a href="faculty Bus.html"><i class="fas fa-chart-line"></i> Business Studies</a><a href="faculty Biom.html"><i class="fas fa-heartbeat"></i> Biomedical Sciences</a></div></li><li><a href="#" onclick="logoutUser(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li></ul></nav>
+    <div class="mobile-menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('show')"><i class="fas fa-bars"></i></div>
+  </header>
+
+  <section class="content-section light-bg">
+    <h2>About DHIAPS</h2>
+    <div class="about-container">
+      <div class="about-text">
+        <p><strong>Dunamis Higher Institute of Applied Professional Studies (DHIAPS)</strong> is a modern, forward‑thinking institution dedicated to providing high‑quality professional education. Our mission is to empower students with practical skills, industry‑ready training, and academic excellence that prepares them for global opportunities.</p>
+        <p style="margin-top: 1rem;">With a diverse range of faculties, experienced instructors, and hands‑on learning environments, DHIAPS stands as a center of innovation, discipline, and professional growth. We believe in shaping competent graduates who can excel in their chosen careers and contribute meaningfully to society.</p>
+        <p style="margin-top: 1rem;">Our programs are designed to meet international standards, ensuring that every student receives the best possible training in their field of study.</p>
+      </div>
+      <div class="about-image"><img src="https://placehold.co/500x300/00801c/white?text=DHIAPS+Campus" alt="DHIAPS Campus"></div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <h1>Our Vision & Mission</h1>
+    <div class="vm-container">
+      <div class="vm-card"><i class="fas fa-eye"></i><h2>Our Vision</h2><p>To become a leading professional institute in Africa, recognized for excellence in applied sciences, technology, and vocational training.</p></div>
+      <div class="vm-card"><i class="fas fa-bullseye"></i><h2>Our Mission</h2><p>To provide high‑quality, practical, and industry‑focused education that equips students with the skills and knowledge needed to thrive in a competitive world.</p></div>
+    </div>
+  </section>
+
+  <footer><p>&copy; <span id="year"></span> DHIAPS. All rights reserved.</p><div class="social-media"><a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a><a href="#" class="social-icon"><i class="fab fa-twitter"></i></a><a href="#" class="social-icon"><i class="fab fa-instagram"></i></a><a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a></div></footer>
+</div>
+
+<script>
+  function switchTab(tabName) {
+    const tabs = ['loginTab', 'registerTab', 'forgotTab', 'resetPasswordTab'];
+    tabs.forEach(tab => { const el = document.getElementById(tab); if (el) el.classList.remove('active'); });
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`${tabName}Tab`).classList.add('active');
+    if (tabName === 'login' && btns[0]) btns[0].classList.add('active');
+    else if (tabName === 'register' && btns[1]) btns[1].classList.add('active');
+    else if (tabName === 'forgot' && btns[2]) btns[2].classList.add('active');
+  }
+
+  function logoutUser() { sessionStorage.clear(); location.reload(); }
+
+  if (!localStorage.getItem('users')) {
+    localStorage.setItem('users', JSON.stringify([
+      { fullname: "John Doe", username: "john", password: "password123", studentId: "DHIAPS25EN0001", faculty: "Engineering & Technology" },
+      { fullname: "Jane Smith", username: "jane", password: "password123", studentId: "DHIAPS25BS0001", faculty: "Business Studies" }
+    ]));
+  }
+
+  if (sessionStorage.getItem("logged_in") === "true") {
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+  }
+
+  document.getElementById("gatewayLoginForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.username === document.getElementById("gatewayUsername").value && u.password === document.getElementById("gatewayPassword").value);
+    if (user) {
+      sessionStorage.setItem("logged_in", "true");
+      sessionStorage.setItem("current_user", JSON.stringify(user));
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("mainContent").style.display = "block";
+    } else {
+      document.getElementById("loginErrorMessage").innerText = "Invalid credentials. Try: john / password123";
+    }
+  });
+
+  document.getElementById("registerForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const users = JSON.parse(localStorage.getItem("users"));
+    const newUser = {
+      fullname: document.getElementById("regFullname").value,
+      email: document.getElementById("regEmail").value,
+      phone: document.getElementById("regPhone").value,
+      username: document.getElementById("regUsername").value,
+      password: document.getElementById("regPassword").value,
+      faculty: document.getElementById("regFaculty").value,
+      studentId: "DHIAPS25" + Math.floor(Math.random() * 9000 + 1000)
+    };
+    if (newUser.password !== document.getElementById("regConfirmPassword").value) {
+      document.getElementById("registerErrorMessage").innerText = "Passwords don't match!";
+      return;
+    }
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+    document.getElementById("registerErrorMessage").innerHTML = "<span style='color:green;'>✓ Registered! Please login.</span>";
+    setTimeout(() => switchTab('login'), 2000);
+  });
+
+  document.getElementById("forgotPasswordForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("forgotEmail").value;
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.email === email);
+    if (user) {
+      const resetCode = Math.floor(100000 + Math.random() * 900000);
+      sessionStorage.setItem(`reset_${email}`, resetCode);
+      document.getElementById("forgotErrorMessage").innerHTML = `<span style="color:green;">✓ Reset code: ${resetCode}</span>`;
+      setTimeout(() => {
+        document.getElementById("resetPasswordTab").classList.add("active");
+        document.getElementById("forgotTab").classList.remove("active");
+        sessionStorage.setItem("resetEmail", email);
+      }, 1500);
+    } else {
+      document.getElementById("forgotErrorMessage").innerText = "Email not found!";
+    }
+  });
+
+  document.getElementById("resetPasswordForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const code = document.getElementById("resetCode").value;
+    const newPass = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmNewPassword").value;
+    const email = sessionStorage.getItem("resetEmail");
+    const storedCode = sessionStorage.getItem(`reset_${email}`);
+    if (newPass !== confirm) {
+      document.getElementById("resetErrorMessage").innerText = "Passwords don't match!";
+      return;
+    }
+    if (code !== storedCode) {
+      document.getElementById("resetErrorMessage").innerText = "Invalid reset code!";
+      return;
+    }
+    const users = JSON.parse(localStorage.getItem("users"));
+    const userIndex = users.findIndex(u => u.email === email);
+    if (userIndex !== -1) {
+      users[userIndex].password = newPass;
+      localStorage.setItem("users", JSON.stringify(users));
+      document.getElementById("resetErrorMessage").innerHTML = "<span style='color:green;'>✓ Password reset successful!</span>";
+      setTimeout(() => switchTab('login'), 2000);
+    }
+  });
+
+  document.getElementById("year").innerText = new Date().getFullYear();
+  window.switchTab = switchTab;
+  window.logoutUser = logoutUser;
+</script>
+
+</body>
+</html>

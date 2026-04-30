@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Student Dashboard - DHIAPS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; line-height: 1.6; }
+    :root { --primary-green: #00801c; --primary-orange: #ff6600; --dark-green: #004d1a; --light-green: #e8f5e8; --dark-orange: #cc5200; --light-orange: #fff3e0; --shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+    .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 10000; padding: 1rem; }
+    .login-modal { background: white; border-radius: 24px; padding: 2rem; width: 90%; max-width: 400px; text-align: center; max-height: 90vh; overflow-y: auto; }
+    .login-logo-img { width: 70px; margin-bottom: 1rem; }
+    .login-logo h2 { color: var(--primary-green); margin-bottom: 0.2rem; }
+    .login-tabs { display: flex; margin-bottom: 1rem; border-bottom: 1px solid #eee; }
+    .tab-btn { flex: 1; padding: 0.5rem; background: none; border: none; cursor: pointer; font-weight: bold; color: #888; }
+    .tab-btn.active { color: var(--primary-green); border-bottom: 2px solid var(--primary-green); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .login-input-group { display: flex; align-items: center; background: #f5f5f5; border-radius: 50px; margin-bottom: 1rem; padding: 0.15rem 1rem; border: 1px solid #ddd; }
+    .login-input-group i { color: var(--primary-green); margin-right: 0.8rem; }
+    .login-input-group input { flex: 1; padding: 0.7rem 0; border: none; background: transparent; outline: none; font-size: 0.9rem; }
+    .login-submit-btn { width: 100%; background: var(--primary-green); color: white; border: none; padding: 0.7rem; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 0.5rem; }
+    .login-submit-btn:hover { background: var(--primary-orange); }
+    .login-error { color: red; font-size: 0.75rem; margin-top: 0.5rem; }
+    .login-demo-hint { font-size: 0.7rem; color: #888; margin-top: 1rem; }
+
+    header { background: var(--primary-green); padding: 0.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 0.8rem; }
+    .logo-img { height: 55px; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .logo-name { font-size: 1.8rem; font-weight: 800; color: white; letter-spacing: -0.5px; }
+    .logo-full { font-size: 0.7rem; font-weight: 700; color: #ffd280; letter-spacing: 0.5px; text-transform: uppercase; }
+    .navbar { margin-left: auto; }
+    .nav-links { display: flex; list-style: none; gap: 0.3rem; }
+    .nav-links li { position: relative; }
+    .nav-links a, .dropbtn { color: white; text-decoration: none; padding: 0.5rem 0.8rem; border-radius: 25px; font-size: 0.85rem; font-weight: 500; transition: all 0.3s ease; background: none; border: none; cursor: pointer; }
+    .nav-links a:hover, .dropbtn:hover { background: var(--primary-orange); transform: translateY(-2px); }
+    .nav-links a.active { background: var(--dark-orange); }
+    .dropdown-content { position: absolute; top: 100%; right: 0; background: white; min-width: 220px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1001; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; }
+    .dropdown:hover .dropdown-content { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-content a { color: #333; padding: 0.6rem 1rem; display: block; font-size: 0.8rem; transition: all 0.3s; }
+    .dropdown-content a:hover { background: var(--light-orange); color: var(--primary-orange); padding-left: 1.3rem; }
+    .mobile-menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: white; }
+
+    .dashboard-container { display: flex; min-height: calc(100vh - 120px); background: #f5f5f5; }
+    .dashboard-sidebar { width: 280px; background: var(--primary-green); color: white; padding: 2rem; }
+    .student-profile { text-align: center; }
+    .student-profile i { font-size: 3rem; margin-bottom: 0.5rem; }
+    .student-profile h3 { color: white; margin-bottom: 0.2rem; }
+    .student-profile p { font-size: 0.8rem; opacity: 0.9; margin-bottom: 0.2rem; }
+    .dashboard-menu { margin-top: 2rem; }
+    .menu-item { display: block; padding: 0.8rem 1rem; color: white; border-radius: 8px; margin-bottom: 0.5rem; text-decoration: none; transition: all 0.3s; }
+    .menu-item:hover, .menu-item.active { background: var(--primary-orange); }
+    .menu-item i { width: 25px; margin-right: 0.5rem; }
+    .dashboard-main { flex: 1; padding: 2rem; }
+    .dashboard-section { display: none; animation: fadeIn 0.3s ease; }
+    .dashboard-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card { background: white; padding: 1.5rem; border-radius: 16px; text-align: center; box-shadow: var(--shadow); transition: transform 0.3s; cursor: pointer; }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+    .stat-card i { font-size: 2rem; color: var(--primary-green); margin-bottom: 0.5rem; }
+    .stat-card h3 { font-size: 1.8rem; margin: 0.5rem 0; color: var(--primary-orange); }
+    .stat-card p { color: #666; font-size: 0.85rem; }
+    .course-card { background: white; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    .progress-bar { height: 8px; background: #e0e0e0; border-radius: 10px; margin: 0.5rem 0; }
+    .progress { height: 100%; background: var(--primary-green); border-radius: 10px; }
+    .results-table, .payment-table { width: 100%; background: white; border-collapse: collapse; border-radius: 12px; overflow: hidden; }
+    .results-table th, .results-table td, .payment-table th, .payment-table td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #eee; }
+    .results-table th, .payment-table th { background: var(--light-green); color: var(--primary-green); }
+    .paid { color: green; font-weight: bold; }
+    .pending { color: orange; font-weight: bold; }
+    .pay-btn, .edit-btn { background: var(--primary-orange); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 1rem; transition: all 0.3s; }
+    .pay-btn:hover, .edit-btn:hover { background: var(--dark-orange); transform: translateY(-2px); }
+    .profile-form { background: white; padding: 1.5rem; border-radius: 16px; }
+    .profile-field { padding: 0.8rem; border-bottom: 1px solid #eee; }
+    .profile-field:last-child { border-bottom: none; }
+    .recent-activity { background: white; padding: 1.5rem; border-radius: 16px; box-shadow: var(--shadow); }
+    .recent-activity h3 { margin-bottom: 1rem; color: var(--primary-green); border-bottom: 2px solid var(--light-green); padding-bottom: 0.5rem; }
+    .recent-activity ul { list-style: none; }
+    .recent-activity li { padding: 0.7rem 0; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 0.8rem; }
+    .recent-activity li i { color: var(--primary-green); width: 25px; }
+    .recent-activity li:last-child { border-bottom: none; }
+
+    footer { background: var(--primary-green); color: white; text-align: center; padding: 2rem; margin-top: 2rem; }
+
+    @media (max-width: 768px) {
+      .mobile-menu-toggle { display: block; }
+      .navbar { width: 100%; margin-left: 0; margin-top: 1rem; }
+      .nav-links { display: none; flex-direction: column; width: 100%; }
+      .nav-links.show { display: flex; }
+      .dropdown-content { position: static; opacity: 1; visibility: visible; transform: none; background: #006b16; margin-top: 0.3rem; }
+      .dropdown-content a { color: white; padding-left: 1.5rem; }
+      .dashboard-container { flex-direction: column; }
+      .dashboard-sidebar { width: 100%; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .logo-name { font-size: 1.3rem; }
+      .logo-full { font-size: 0.55rem; }
+    }
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-modal">
+    <div class="login-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      <button class="tab-btn" onclick="switchTab('forgot')">Forgot Password?</button>
+    </div>
+    <div id="loginTab" class="tab-content active">
+      <div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Access Dashboard</h2><p>Login to view your student dashboard</p></div>
+      <form id="dashboardLoginForm"><div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="dashboardUsername" placeholder="Username" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="dashboardPassword" placeholder="Password" required></div><button type="submit" class="login-submit-btn">Login</button><p id="dashboardLoginError" class="login-error"></p></form>
+      <p class="login-demo-hint">Demo: john / password123 &nbsp;|&nbsp; jane / password123</p>
+    </div>
+    <div id="registerTab" class="tab-content"><div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Create Account</h2><p>Register to access your dashboard</p></div><form id="dashboardRegisterForm"><div class="login-input-group"><i class="fas fa-user"></i><input type="text" id="dashRegFullname" placeholder="Full Name" required></div><div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="dashRegEmail" placeholder="Email" required></div><div class="login-input-group"><i class="fas fa-user-circle"></i><input type="text" id="dashRegUsername" placeholder="Username" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="dashRegPassword" placeholder="Password" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="dashRegConfirm" placeholder="Confirm Password" required></div><button type="submit" class="login-submit-btn">Register</button><p id="dashRegisterError" class="login-error"></p></form></div>
+    <div id="forgotTab" class="tab-content"><div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Reset Password</h2><p>Enter your email</p></div><form id="forgotPasswordForm"><div class="login-input-group"><i class="fas fa-envelope"></i><input type="email" id="forgotEmail" placeholder="Registered Email Address" required></div><button type="submit" class="login-submit-btn">Send Reset Code</button><p id="forgotErrorMessage" class="login-error"></p></form></div>
+    <div id="resetPasswordTab" class="tab-content"><div class="login-logo"><img src="DHIAPS logo.png" class="login-logo-img" onerror="this.src='https://via.placeholder.com/70'"><h2>Set New Password</h2><p>Enter reset code and new password</p></div><form id="resetPasswordForm"><div class="login-input-group"><i class="fas fa-key"></i><input type="text" id="resetCode" placeholder="Reset Code (6 digits)" maxlength="6" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="newPassword" placeholder="New Password" required></div><div class="login-input-group"><i class="fas fa-lock"></i><input type="password" id="confirmNewPassword" placeholder="Confirm Password" required></div><button type="submit" class="login-submit-btn">Reset Password</button><p id="resetErrorMessage" class="login-error"></p></form></div>
+  </div>
+</div>
+
+<div id="dashboardContent" style="display: none;">
+  <header>
+    <div class="logo"><img src="DHIAPS logo.png" class="logo-img" onerror="this.src='https://via.placeholder.com/55'"><div class="logo-text"><span class="logo-name">Student Dashboard</span><span class="logo-full">DHIAPS</span></div></div>
+    <nav class="navbar"><ul class="nav-links" id="navLinks"><li><a href="index.html">Home</a></li><li><a href="dashboard.html" class="active">Dashboard</a></li><li><a href="forum.html">Forum</a></li><li><a href="#" onclick="logoutUser(); return false;">Logout</a></li></ul></nav>
+    <div class="mobile-menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('show')"><i class="fas fa-bars"></i></div>
+  </header>
+
+  <div class="dashboard-container">
+    <div class="dashboard-sidebar">
+      <div class="student-profile">
+        <i class="fas fa-user-graduate"></i>
+        <h3 id="studentName">Loading...</h3>
+        <p id="studentId">ID: ---</p>
+        <p id="studentEmail">Email: ---</p>
+        <p id="studentFaculty">Faculty: ---</p>
+      </div>
+      <div class="dashboard-menu">
+        <a href="#" class="menu-item active" data-section="overview"><i class="fas fa-home"></i> Overview</a>
+        <a href="#" class="menu-item" data-section="courses"><i class="fas fa-book"></i> My Courses</a>
+        <a href="#" class="menu-item" data-section="results"><i class="fas fa-chart-line"></i> Results</a>
+        <a href="#" class="menu-item" data-section="payments"><i class="fas fa-credit-card"></i> Payments</a>
+        <a href="#" class="menu-item" data-section="profile"><i class="fas fa-user"></i> Profile</a>
+      </div>
+    </div>
+
+    <div class="dashboard-main">
+      <div id="overview-section" class="dashboard-section active">
+        <h2><i class="fas fa-home"></i> Welcome to Your Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><i class="fas fa-book-open"></i><h3>5</h3><p>Active Courses</p></div>
+          <div class="stat-card"><i class="fas fa-tasks"></i><h3>8</h3><p>Pending Assignments</p></div>
+          <div class="stat-card"><i class="fas fa-chart-line"></i><h3>3.8</h3><p>Current GPA</p></div>
+          <div class="stat-card"><i class="fas fa-calendar-alt"></i><h3>12</h3><p>Days to Exams</p></div>
+        </div>
+        <div class="recent-activity">
+          <h3>Recent Activity</h3>
+          <ul>
+            <li><i class="fas fa-check-circle"></i> Assignment submitted: Engineering Mathematics</li>
+            <li><i class="fas fa-file-alt"></i> New result posted: Programming Fundamentals - 85%</li>
+            <li><i class="fas fa-calendar"></i> Upcoming exam: Database Systems - June 20th</li>
+            <li><i class="fas fa-comment"></i> New reply in Discussion Forum</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="courses-section" class="dashboard-section">
+        <h2><i class="fas fa-book"></i> My Enrolled Courses</h2>
+        <div class="courses-list">
+          <div class="course-card"><h3>Engineering Mathematics</h3><p>Lecturer: Dr. Samuel T.</p><div class="progress-bar"><div class="progress" style="width: 75%"></div></div><span>75% Complete</span></div>
+          <div class="course-card"><h3>Programming Fundamentals</h3><p>Lecturer: Prof. Marie B.</p><div class="progress-bar"><div class="progress" style="width: 60%"></div></div><span>60% Complete</span></div>
+          <div class="course-card"><h3>Database Systems</h3><p>Lecturer: Dr. John K.</p><div class="progress-bar"><div class="progress" style="width: 45%"></div></div><span>45% Complete</span></div>
+          <div class="course-card"><h3>Web Development</h3><p>Lecturer: Mr. Peter M.</p><div class="progress-bar"><div class="progress" style="width: 30%"></div></div><span>30% Complete</span></div>
+        </div>
+      </div>
+
+      <div id="results-section" class="dashboard-section">
+        <h2><i class="fas fa-chart-line"></i> Academic Results</h2>
+        <table class="results-table">
+          <tr><th>Course</th><th>Credit Hours</th><th>Score</th><th>Grade</th></tr>
+          <tr><td>Engineering Mathematics</td><td>3</td><td>78</td><td>B+</td></tr>
+          <tr><td>Programming Fundamentals</td><td>4</td><td>85</td><td>A-</td></tr>
+          <tr><td>Database Systems</td><td>3</td><td>72</td><td>B</td></tr>
+          <tr><td>Web Development</td><td>3</td><td>88</td><td>A-</td></tr>
+          <tr><td>Software Engineering</td><td>3</td><td>81</td><td>B+</td></tr>
+        </table>
+      </div>
+
+      <div id="payments-section" class="dashboard-section">
+        <h2><i class="fas fa-credit-card"></i> Fee Payments</h2>
+        <div class="course-card"><h3>Total Due: CFA 450,000</h3><p>Amount Paid: CFA 250,000</p><p>Balance: CFA 200,000</p><button class="pay-btn" onclick="alert('Payment portal coming soon!')">Make Payment</button></div>
+        <table class="payment-table">
+          <tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr>
+          <tr><td>2024-01-15</td><td>Tuition Fee</td><td>CFA 250,000</td><td class="paid">Paid</td></tr>
+          <tr><td>2024-06-01</td><td>Balance Payment</td><td>CFA 200,000</td><td class="pending">Pending</td></tr>
+        </table>
+      </div>
+
+      <div id="profile-section" class="dashboard-section">
+        <h2><i class="fas fa-user"></i> My Profile</h2>
+        <div class="profile-form">
+          <div class="profile-field"><strong>Full Name:</strong> <span id="profileName"></span></div>
+          <div class="profile-field"><strong>Student ID:</strong> <span id="profileId"></span></div>
+          <div class="profile-field"><strong>Email:</strong> <span id="profileEmail"></span></div>
+          <div class="profile-field"><strong>Faculty:</strong> <span id="profileFaculty"></span></div>
+          <div class="profile-field"><strong>Department:</strong> Computer Engineering</div>
+          <div class="profile-field"><strong>Year of Study:</strong> Year 2</div>
+          <button class="edit-btn" onclick="alert('Edit profile feature coming soon!')">Edit Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer><p>&copy; <span id="year"></span> DHIAPS. All rights reserved.</p></footer>
+</div>
+
+<script>
+  function switchTab(tabName) {
+    const tabs = ['loginTab', 'registerTab', 'forgotTab', 'resetPasswordTab'];
+    tabs.forEach(tab => { const el = document.getElementById(tab); if (el) el.classList.remove('active'); });
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`${tabName}Tab`).classList.add('active');
+    if (tabName === 'login' && btns[0]) btns[0].classList.add('active');
+    else if (tabName === 'register' && btns[1]) btns[1].classList.add('active');
+    else if (tabName === 'forgot' && btns[2]) btns[2].classList.add('active');
+  }
+
+  function logoutUser() { sessionStorage.clear(); location.reload(); }
+  function getCurrentUser() { const u = sessionStorage.getItem("current_user"); return u ? JSON.parse(u) : null; }
+  function loadDashboardData() {
+    const user = getCurrentUser();
+    if (user) {
+      document.getElementById("studentName").innerText = user.fullname;
+      document.getElementById("studentId").innerText = "ID: " + user.studentId;
+      document.getElementById("studentEmail").innerText = user.email;
+      document.getElementById("studentFaculty").innerText = "Faculty: " + (user.faculty || "Not Assigned");
+      document.getElementById("profileName").innerText = user.fullname;
+      document.getElementById("profileId").innerText = user.studentId;
+      document.getElementById("profileEmail").innerText = user.email;
+      document.getElementById("profileFaculty").innerText = user.faculty || "Not Assigned";
+    }
+  }
+
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const section = item.getAttribute('data-section');
+      document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`${section}-section`).classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  if (!localStorage.getItem('users')) {
+    localStorage.setItem('users', JSON.stringify([
+      { fullname: "John Doe", email: "john@example.com", username: "john", password: "password123", studentId: "DHIAPS25EN0001", faculty: "Engineering & Technology" },
+      { fullname: "Jane Smith", email: "jane@example.com", username: "jane", password: "password123", studentId: "DHIAPS25BS0001", faculty: "Business Studies" }
+    ]));
+  }
+
+  if (sessionStorage.getItem("logged_in") === "true") {
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("dashboardContent").style.display = "block";
+    loadDashboardData();
+  }
+
+  document.getElementById("dashboardLoginForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.username === document.getElementById("dashboardUsername").value && u.password === document.getElementById("dashboardPassword").value);
+    if (user) {
+      sessionStorage.setItem("logged_in", "true");
+      sessionStorage.setItem("current_user", JSON.stringify(user));
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("dashboardContent").style.display = "block";
+      loadDashboardData();
+    } else {
+      document.getElementById("dashboardLoginError").innerText = "Invalid credentials. Try: john / password123";
+    }
+  });
+
+  document.getElementById("dashboardRegisterForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const users = JSON.parse(localStorage.getItem("users"));
+    const newUser = {
+      fullname: document.getElementById("dashRegFullname").value,
+      email: document.getElementById("dashRegEmail").value,
+      username: document.getElementById("dashRegUsername").value,
+      password: document.getElementById("dashRegPassword").value,
+      studentId: "DHIAPS25" + Math.floor(Math.random() * 9000 + 1000),
+      faculty: "General"
+    };
+    if (newUser.password !== document.getElementById("dashRegConfirm").value) {
+      document.getElementById("dashRegisterError").innerText = "Passwords don't match!";
+      return;
+    }
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+    document.getElementById("dashRegisterError").innerHTML = "<span style='color:green;'>✓ Registered! Please login.</span>";
+    setTimeout(() => switchTab('login'), 2000);
+  });
+
+  document.getElementById("forgotPasswordForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("forgotEmail").value;
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u => u.email === email);
+    if (user) {
+      const resetCode = Math.floor(100000 + Math.random() * 900000);
+      sessionStorage.setItem(`reset_${email}`, resetCode);
+      document.getElementById("forgotErrorMessage").innerHTML = `<span style="color:green;">✓ Reset code: ${resetCode}</span>`;
+      setTimeout(() => {
+        document.getElementById("resetPasswordTab").classList.add("active");
+        document.getElementById("forgotTab").classList.remove("active");
+        sessionStorage.setItem("resetEmail", email);
+      }, 1500);
+    } else {
+      document.getElementById("forgotErrorMessage").innerText = "Email not found!";
+    }
+  });
+
+  document.getElementById("resetPasswordForm")?.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const code = document.getElementById("resetCode").value;
+    const newPass = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmNewPassword").value;
+    const email = sessionStorage.getItem("resetEmail");
+    const storedCode = sessionStorage.getItem(`reset_${email}`);
+    if (newPass !== confirm) {
+      document.getElementById("resetErrorMessage").innerText = "Passwords don't match!";
+      return;
+    }
+    if (code !== storedCode) {
+      document.getElementById("resetErrorMessage").innerText = "Invalid reset code!";
+      return;
+    }
+    const users = JSON.parse(localStorage.getItem("users"));
+    const userIndex = users.findIndex(u => u.email === email);
+    if (userIndex !== -1) {
+      users[userIndex].password = newPass;
+      localStorage.setItem("users", JSON.stringify(users));
+      document.getElementById("resetErrorMessage").innerHTML = "<span style='color:green;'>✓ Password reset successful!</span>";
+      setTimeout(() => switchTab('login'), 2000);
+    }
+  });
+
+  document.getElementById("year").innerText = new Date().getFullYear();
+  window.switchTab = switchTab;
+  window.logoutUser = logoutUser;
+</script>
+
+</body>
+</html>
